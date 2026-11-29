@@ -43,8 +43,10 @@ for _, item in ipairs(doc.meta.entries) do
       local links = {}
       for _, dep in ipairs(item.depends) do
         local p = S(dep):gsub("^/+", "")
-        local href = p:gsub("%.qmd", ".html"):gsub("%.md", ".html")
-        local label = p:gsub("^roadmap/", ""):gsub("%.qmd", ""):gsub("%.md", "")
+        local path, suffix = p:match("^([^?#]*)(.*)$")
+        local stem, markdown = path:gsub("%.q?md$", "")
+        local href = stem .. (markdown > 0 and ".html" or "") .. suffix
+        local label = stem:gsub("^roadmap/", "") .. suffix
         table.insert(links, string.format("[`%s`](%s)", label, prefix .. href))
       end
       table.insert(lines, "- **Depends**: " .. table.concat(links, ", "))
