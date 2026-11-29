@@ -99,6 +99,8 @@ Keep names and notation clear, accurate, and consistent with Lean/Mathlib conven
 
 Write accurate, concise docstrings and comments in Lean files and follow [`schema/docs.md`](/.tinytau/schema/docs.md). Describe the mathematical object or statement. Keep docstrings up to date and avoid overclaiming.
 
+- **Roadmap & Metadata Link Check**: Check both Lean-to-roadmap backlinks and `*-ai.yml` `docs`/`depends` paths against the current Lean modules, declaration names, and roadmap target IDs so generated site links stay valid.
+
 ## Proof Quality (`proof-quality`)
 
 Keep proofs maintainable and readable.

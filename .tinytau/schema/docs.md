@@ -11,7 +11,7 @@ description: Defines requirements for Lean documentation and commit-pinned roadm
 
 ## Commit-Pinned Roadmap References
 
-When a Lean docstring or comment cites the roadmap, name the result in prose and use `some prose ([roadmap](link) @ sha)`.
+When citing the roadmap in a Lean docstring or comment, name the result in prose and use `some prose ([roadmap](link) @ sha)`. Place citations intended for published API documentation as inline Markdown links inside a module or declaration docstring so `doc-gen4` renders them as clickable links.
 
 ```markdown
 We proved the main theorem ([roadmap](../roadmap/area/topic.html#thm-main) @ <commit-sha>).

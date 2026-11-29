@@ -62,9 +62,9 @@ jobs:
           use-github-cache: true
           deploy: false
 
-      - name: Rewrite roadmap links in API documentation
+      - name: Rewrite and check site links
         if: github.event_name == 'push'
-        run: python3 .tinytau/scripts/rewrite-doc-links.py
+        run: python3 .tinytau/scripts/rewrite-doc-links.py --check
 
       - name: Upload Pages artifact
         if: github.event_name == 'push'

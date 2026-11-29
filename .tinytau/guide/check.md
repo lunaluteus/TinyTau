@@ -17,7 +17,7 @@ Lean verification must satisfy the checks enforced by the **Build** job in [Tiny
 The roadmap comparison and rendering scripts require Mike Farah's `yq` v4 when run locally (preinstalled on the GitHub-hosted Ubuntu 24.04 runner; see [yq installation](https://github.com/mikefarah/yq#install)).
 
 - **`compare-human`** compares human-authored files in `roadmap/` against the upstream tree pinned in [`.tinytau/sync.yml`](/.tinytau/sync.yml), using the ownership rules in [`schema/roadmap.md`](/.tinytau/schema/roadmap.md).
-- **`Build`** runs [Local Lean Verification](#local-lean-verification) (`lean-action`). On pushes to the main branch, it also renders the roadmap with Quarto, builds API documentation with `docgen-action`, rewrites doc links, and uploads the site artifact.
+- **`Build`** runs [Local Lean Verification](#local-lean-verification) (`lean-action`). On pushes to the main branch, it also renders the roadmap with Quarto, builds API documentation with `docgen-action`, rewrites and checks site links, and uploads the site artifact.
 - **`Pages`** deploys the site artifact to GitHub Pages.
 - **`Add Tag`** tags Lean toolchain updates on pushes to existing branches alongside **`Pages`** after **`Build`** succeeds. It uses `continue-on-error: true` and is non-blocking.
 
