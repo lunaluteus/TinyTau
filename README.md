@@ -68,6 +68,12 @@ To let your agent work autonomously, you can use a `/goal` like
 /goal Loop as a TinyTau worker. Read `.tinytau/prompt/worker.md` again and follow the instructions. Autonomously formalize the entire roadmap until no actionable tasks are available.
 ```
 
+For more robustness, a supervisor agent (e.g. a ChatGPT Dot) can be used to monitor the progress and intervene when necessary. For example:
+
+```
+Formalize the entire roadmap by supervising a TinyTau worker agent. Use Codex GPT 6.2 Sol Ultra. Don't do the work yourself: let your worker agent do the work. Your job is to monitor the progress, provide review / refactoring suggestions, and intervene when necessary.
+```
+
 ## Update
 
 To pull updates from the TinyTau template into your repository (starting from a clean working tree):
