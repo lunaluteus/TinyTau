@@ -67,4 +67,43 @@ fi
 
 quarto render "$WORK_DIR/roadmap" "${QUARTO_ARGS[@]}"
 
+# The site homepage links to ./roadmap/, which needs an index on GitHub Pages.
+if [[ ! -f "$OUT_DIR/index.html" ]]; then
+  python3 - "$OUT_DIR" <<'PY'
+from html import escape
+from pathlib import Path
+import sys
+from urllib.parse import quote
+
+output = Path(sys.argv[1])
+pages = sorted(
+    page
+    for page in output.rglob("*.html")
+    if not any(
+        part == "site_libs" or part.startswith(".")
+        for part in page.relative_to(output).parts
+    )
+)
+with (output / "index.html").open("w", encoding="utf-8") as index:
+    index.write(
+        "<!doctype html>\n"
+        '<html lang="en">\n'
+        '<meta charset="utf-8">\n'
+        "<title>Roadmap</title>\n"
+        "<h1>Roadmap</h1>\n"
+    )
+    if pages:
+        index.write("<ul>\n")
+        for page in pages:
+            relative = page.relative_to(output)
+            href = quote(relative.as_posix())
+            label = escape(relative.with_suffix("").as_posix())
+            index.write(f'<li><a href="{href}">{label}</a></li>\n')
+        index.write("</ul>\n")
+    else:
+        index.write("<p>No roadmap pages were rendered.</p>\n")
+    index.write("</html>\n")
+PY
+fi
+
 echo "Rendered roadmap into $OUT_DIR"
