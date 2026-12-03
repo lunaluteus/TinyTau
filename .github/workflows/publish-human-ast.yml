@@ -1,0 +1,43 @@
+name: Publish example human AST
+on:
+  push:
+    branches: [prototype/pandoc-ast-source]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: human-ast-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: '1.11.9'
+      - name: Render and package the human AST
+        working-directory: human-ast-demo
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/ast-bundle"
+          for doc in notes reading; do
+            quarto render "$doc.qmd" --to json --output "$doc.json"
+            cp "$doc.json" "${RUNNER_TEMP}/ast-bundle/"
+          done
+          cp -r assets "${RUNNER_TEMP}/ast-bundle/"
+          printf '%s\n' '{"version":1,"documents":["notes.json","reading.json"],"assets":["assets/points.svg"]}' > "${RUNNER_TEMP}/ast-bundle/manifest.json"
+          tar -C "${RUNNER_TEMP}/ast-bundle" -czf "${RUNNER_TEMP}/ast.tar.gz" manifest.json notes.json reading.json assets
+      - name: Publish the exact commit and its archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="ast-${GITHUB_SHA}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release download "$tag" --pattern ast.tar.gz --output /dev/null --clobber
+          else
+            gh release create "$tag" "${RUNNER_TEMP}/ast.tar.gz" --target "$GITHUB_SHA" --title "$tag" --notes "Pandoc JSON and resources for $GITHUB_SHA"
+          fi
