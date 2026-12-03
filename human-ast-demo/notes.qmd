@@ -2,7 +2,7 @@
 title: Arithmetic
 filters:
   - at: pre-render
-    path: normalize-floats.lua
+    path: normalize-json.lua
 ---
 
 # Addition {#sec-addition}
@@ -12,6 +12,8 @@ Zero is the smallest natural number.
 :::
 
 ::: {#lem-zero}
+## Right identity with *zero*
+
 For every natural number $n$, $n + 0 = n$.
 :::
 
