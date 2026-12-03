@@ -44,7 +44,7 @@ See @lem-zero and @sec-addition.
 - An *emphasized* item.
 - A **strongly marked** item.
 
-![Two points](assets/points.svg){#fig-points width=60%}
+![Two points](assets/points.svg){#fig-points width=60% fig-alt="Two black points connected by a horizontal line."}
 
 | Point | Count |
 | ----- | ----- |
