@@ -1,5 +1,8 @@
 ---
 title: Arithmetic
+filters:
+  - at: pre-render
+    path: normalize-floats.lua
 ---
 
 # Addition {#sec-addition}
@@ -39,4 +42,12 @@ See @lem-zero and @sec-addition.
 - An *emphasized* item.
 - A **strongly marked** item.
 
-![Two points](assets/points.svg)
+![Two points](assets/points.svg){#fig-points width=60%}
+
+| Point | Count |
+| ----- | ----- |
+| The pair | 2 |
+
+: Count of the displayed points {#tbl-points}
+
+See @fig-points and @tbl-points.
