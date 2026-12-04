@@ -43,15 +43,14 @@ One is the successor of zero.
 :::
 
 :::div "rem-reading" +proof +remark
-{span +«proof-title»}[_Remark 1_.] See {bpref "lem-zero"}[] and {ref "notes.json#sec-addition"}[Section {astSectionNumber "notes.json#sec-addition"}[1]].
+{span +«proof-title»}[_Remark 1_.] See {bpref "lem-zero"}[Lemma 1] and {ref "notes.json#sec-addition"}[Section 1].
 :::
 
 - An _emphasized_ item.
 - A *strongly marked* item.
 
-{astImage "/assets/points.svg" "Two black points connected by a horizontal line." "" (width := "60%") («fig-alt» := "Two black points connected by a horizontal line.")}[]
+![Two black points connected by a horizontal line.](/assets/points.svg)
 
-::::astTableFormat "--"
 :::table +header
 *
   * Point
@@ -60,6 +59,5 @@ One is the successor of zero.
   * The pair
   * 2
 :::
-::::
 
-See Figure 1 and Table 1.
+See {ref "notes.json#fig-points" (domain := pandocAnchor)}[Figure 1] and {ref "notes.json#tbl-points" (domain := pandocAnchor)}[Table 1].

@@ -24,21 +24,18 @@ local function attributed(element)
   return element.identifier ~= "" or #element.classes > 0 or #element.attributes > 0
 end
 
-local alignment = {AlignDefault = "-", AlignLeft = "l", AlignRight = "r", AlignCenter = "c"}
-
-local function table_body(tbl, columns)
+local function table_body(tbl)
   assert(#tbl.bodies == 1 and #tbl.head.rows <= 1 and #tbl.foot.rows == 0
     and #tbl.bodies[1].head == 0 and tbl.bodies[1].row_head_columns == 0,
     "Unsupported table layout")
-  local rows, row_alignments = {}, {}
+  local rows = {}
   local function append(source)
     for _, row in ipairs(source) do
       assert(#row.cells == #tbl.colspecs, "Nonrectangular table")
       rows[#rows + 1] = "*"
-      local row_alignment = {}
-      for i, cell in ipairs(row.cells) do
+      for _, cell in ipairs(row.cells) do
         assert(cell.row_span == 1 and cell.col_span == 1, "Spanning table cell")
-        row_alignment[i] = cell.alignment == "AlignDefault" and columns[i] or alignment[cell.alignment]
+        assert(cell.alignment == "AlignDefault", "Unsupported table cell alignment")
         local body = djot(cell.contents)
         if body:find("\n", 1, true) then
           rows[#rows + 1] = "  *\n    " .. body:gsub("\n([^\n])", "\n    %1")
@@ -46,13 +43,12 @@ local function table_body(tbl, columns)
           rows[#rows + 1] = "  * " .. body
         end
       end
-      row_alignments[#row_alignments + 1] = table.concat(row_alignment)
     end
   end
   append(tbl.head.rows)
   append(tbl.bodies[1].body)
   assert(#rows > 0, "Empty table")
-  return directive(#tbl.head.rows == 1 and "table +header" or "table", table.concat(rows, "\n")).text, row_alignments
+  return directive(#tbl.head.rows == 1 and "table +header" or "table", table.concat(rows, "\n"))
 end
 
 local statements = {def = "definition", lem = "lemma_", prp = "proposition", thm = "theorem", cor = "corollary"}
@@ -141,7 +137,7 @@ function Pandoc(doc)
     assert(not name:find("»", 1, true), document .. ": cannot quote Verso identifier " .. name)
     return "«" .. name .. "»"
   end
-  local function attrs(element, omit)
+  local function attrs(element)
     local args, named = {}, {}
     if element.identifier ~= "" then args[1] = quote(element.identifier) end
     for _, class in ipairs(element.classes) do
@@ -149,7 +145,7 @@ function Pandoc(doc)
     end
     for name, value in pairs(element.attributes) do
       assert(not name:lower():match("^on"), document .. ": unsupported event handler attribute")
-      if name ~= omit then named[#named + 1] = "(" .. ident(name) .. " := " .. quote(value) .. ")" end
+      named[#named + 1] = "(" .. ident(name) .. " := " .. quote(value) .. ")"
     end
     table.sort(named)
     for _, arg in ipairs(named) do args[#args + 1] = arg end
@@ -211,10 +207,6 @@ function Pandoc(doc)
       return pandoc.RawInline("djot", ("[^%d]"):format(#notes))
     end,
     Link = function(link)
-      local fragment = link.target:match("^#(.+)")
-      if fragment and has(link, "quarto-xref") and (prefix(fragment) == "fig" or prefix(fragment) == "tbl") then
-        return link.content
-      end
       local target = reference(link.target)
       if not target and local_url(link.target) then
         local file = link.target:match("^([^?#]+)")
@@ -228,15 +220,8 @@ function Pandoc(doc)
         end
         ref = pandoc.RawInline("djot", inline({pandoc.Link(link.content, link.target)}))
       elseif target.kind == "statement" then
-        local auto = has(link, "quarto-xref") or link.attributes["reference-type"] == "ref"
-        ref = role("bpref " .. quote(target.key), auto and "" or shown)
+        ref = role("bpref " .. quote(target.key), shown)
       else
-        if target.kind == "section" and has(link, "quarto-xref") then
-          local prefix, number, suffix = shown:match("^(%D*)(%d[%d.]*)(%D*)$")
-          if number then
-            shown = prefix .. role("astSectionNumber " .. quote(target.key), number).text .. suffix
-          end
-        end
         local domain = target.kind == "section" and "" or " (domain := pandocAnchor)"
         ref = role("ref " .. quote(target.key) .. domain, shown)
       end
@@ -264,7 +249,7 @@ function Pandoc(doc)
     LineBreak = function() return role("hardBreak", "") end,
     RawInline = function(raw)
       assert(raw.format == "html" and raw.text:match("^%s*<!%-%-.-%-%->%s*$"), document .. ": unsupported raw inline")
-      return role("astInlineComment", "")
+      return {}
     end,
     Image = function(image)
       if local_url(image.src) then
@@ -273,10 +258,9 @@ function Pandoc(doc)
       else
         assert(image.src:match("^https?://") or image.src:match("^//"), document .. ": unsupported image URL " .. image.src)
       end
-      local url = asset_url(image.src)
       local alt = image.attributes.alt or pandoc.utils.stringify(image.caption)
-      return role("astImage " .. quote(url) .. " " .. quote(alt) .. " " .. quote(image.title)
-        .. attrs(image, "alt"), "")
+      assert(image.identifier == "" and image.title == "", document .. ": unsupported image ID or title")
+      return pandoc.Image({pandoc.Str(alt)}, asset_url(image.src))
     end,
   })
 
@@ -317,44 +301,22 @@ function Pandoc(doc)
       end
     end,
     Figure = function(figure)
-      local text = djot(figure.content)
-      if #figure.caption.long > 0 then
-        text = text .. "\n\n" .. directive("astFigureCaption", djot(figure.caption.long)).text
-      end
-      return directive("astFigure" .. attrs(figure), text)
+      local body = figure.content
+      body:extend(figure.caption.long)
+      if attributed(figure) then return directive("div" .. attrs(figure), djot(body)) end
+      return body
     end,
     Table = function(tbl)
-      local columns, widths, total = {}, {}, 0
-      for i, col in ipairs(tbl.colspecs) do
-        columns[i] = alignment[col[1]]
-        local fraction = col[2]
-        assert(not fraction or (fraction >= 0 and fraction < math.huge), "Invalid column width")
-        local width = fraction and fraction * 100
-        widths[i] = width and (string.format("%.12f", width):gsub("0+$", ""):gsub("%.$", "")) or ""
-        total = total + (width or 0)
+      for _, col in ipairs(tbl.colspecs) do
+        assert(col[1] == "AlignDefault" and not col[2], document .. ": unsupported table alignment or width")
       end
-      local caption = djot(tbl.caption.long)
-      local body, rows = table_body(tbl, columns)
-      local codes = table.concat(columns)
-      local format = "astTableFormat " .. quote(codes)
-      if table.concat(widths) ~= "" then
-        format = format .. " (widths := " .. quote(table.concat(widths, ",")) .. ")"
-      end
-      if total > 0 and total < 100 then
-        format = format .. " (tableWidth := " .. math.floor(total + 0.5) .. ")"
-      end
-      for _, row in ipairs(rows) do
-        if row ~= codes then
-          format = format .. " (rowAlignments := " .. quote(table.concat(rows, ",")) .. ")"
-          break
-        end
-      end
-      body = directive(format, (caption == "" and "" or caption .. "\n\n") .. body).text
-      if tbl.identifier ~= "" then return directive("div" .. attrs(tbl), body) end
-      return pandoc.RawBlock("djot", body)
+      local body = tbl.caption.long
+      body:insert(table_body(tbl))
+      if attributed(tbl) then return directive("div" .. attrs(tbl), djot(body)) end
+      return body
     end,
     RawBlock = function(block)
-      if block.format == "html" then return directive("astComment", "") end
+      if block.format == "html" then return {} end
     end,
     HorizontalRule = function() return directive("horizontalRule", "") end,
   }
