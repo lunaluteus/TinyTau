@@ -20,7 +20,71 @@ The archive contains `manifest.json` and the regular files listed in it. Every a
 
 The [example publisher](../README.md#verify-and-build-locally) uses Quarto. Its workflow renders two documents and publishes a real Release. The sample uses Quarto’s native JSON export. Authors can use their existing project configuration. TinyTau uses the structure and text present in the export. Quarto 1.11.9 can omit a numbered figure or table’s label and caption. Figure and table references retain both the destination and the publisher's display text. A missing target is reported by the Blueprint build.
 
-## Independent converter
+## Pandoc → Verso conversion spec (draft for review)
+
+The converter reads the publisher’s Pandoc JSON. The contract starts with the node actually present in that JSON. Preserve the author's text, reading order, inline formatting, labels, captions, alternative text and link destinations. Verso owns page filenames, HTML IDs and automatic numbering. A displayed number already present in a link's content is publisher-supplied text.
+
+### Node mapping
+
+Examples abbreviate Pandoc constructors and omit empty fields. Apply the rules recursively to children, including links in captions and footnotes.
+
+| Published node | Proposed output |
+| --- | --- |
+| Text, paragraphs, emphasis, strong, math, code, quotes and lists | Ordinary Verso syntax. Preserve words, paragraph boundaries, nesting and order. Preserve code and math contents. |
+| Subscript, superscript, strikeout, underline, small caps, line break and horizontal rule | Preserve the formatting operation. For example, `Superscript("2")` becomes `{inlineFormat "Superscript"}[2]`. |
+| Document title, Header | The title becomes the chapter title. Keep heading text and hierarchy. Give a heading with an ID a section tag. A heading nested in another block stays there and keeps its target. |
+| Generic Div, Span | Keep children in place. Carry the ID, classes and named attributes on the original container. For example, a Div with ID `aside` and class `remark` opens with `:::div "aside" +remark`. |
+| Labeled theorem-like Div | Use its declared kind and exact label for `definition`, `lemma_`, `proposition`, `theorem` or `corollary`. Preserve authored titles and body markup. A label prefix alone cannot establish that a Div is a theorem. |
+| Proof Div | Attach a nested proof to its enclosing statement, or a directly following proof to the preceding statement. Preserve reading order. An ambiguous attachment fails at that proof. Remarks and solutions remain prose with their own classes. |
+| Image | Emit an ordinary image with its asset path and supplied alt text. Use the image description when there is no explicit alt. Repeated `fig-alt` and `alt` need only one copy. The draft leaves width to site layout. Preserve a supplied target or title; fail if it cannot be represented. |
+| Figure, Table | Keep the target on the figure or table, with its published caption and children. A rectangular table becomes `:::table` with header and cells in order. If the table structure cannot be represented, fail at the table. |
+| Note | Place a footnote at the original position. Preserve paragraph boundaries, inline content and links. Fail if its blocks cannot be represented faithfully. |
+| Cite | Convert publisher-rendered children, including embedded links. For a bare document cross-reference such as `@fig-points`, resolve the ID and use the supplied text. Report an unresolved citation if the input supplies neither usable content nor a resolvable target. |
+| Other node | Use ordinary writer output when Verso accepts it and it preserves the content. If content or structure would be lost, report the chapter and offending input snippet. |
+
+### Link mapping
+
+Resolve the destination against the referring chapter or, for a path starting in `/`, the bundle root. A fragment alone refers to the current chapter. Use the actual target node to choose the role. The scoped name consists of the target's manifest path, `#`, and its literal ID. Keep the publisher's link text and inline markup in every case.
+
+| Target | Proposed output |
+| --- | --- |
+| Whole chapter or section heading | `{ref "notes.json#"}[the full chapter]` or `{ref "notes.json#intro"}[Overview]` |
+| Blueprint statement | `{bpref "lem-zero"}[the right identity lemma]` |
+| Labeled generic element, figure, table or bibliography entry | `{ref "notes.json#fig-points" (domain := pandocAnchor)}[Figure 1]`. Register that same key on the target. This draft uses the prototype's existing generic domain. |
+| External URL or published asset | An ordinary link with its supplied body and URL, resolving the asset path as needed. |
+| Missing or ambiguous document target | Fail with the referring chapter, original destination and displayed text. Surface Pandoc's or Verso's diagnostic when it already identifies the problem. |
+
+### Acceptance examples
+
+**Ordinary heading.** For these two nodes in the same chapter:
+
+```text
+Header(1, id="intro", [Str("Overview")])
+Link([Str("Overview")], "#intro")
+```
+
+the required Verso source is:
+
+```lean
+# Overview
+%%%
+tag := "notes.json#intro"
+%%%
+
+{ref "notes.json#intro"}[Overview]
+```
+
+The prototype currently guesses the reference domain from the ID prefix and gets this case wrong.
+
+**Image from the locked release.** The published Image has source `assets/points.svg`, width `60%`, and the same sentence in `alt` and `fig-alt`. Its ID and inline description are empty. The proposed output is:
+
+```markdown
+![Two black points connected by a horizontal line.](/assets/points.svg)
+```
+
+**Missing figure target from the same release.** The JSON supplies a Link with body `Figure 1` and destination `#fig-points` but no element with that ID. The required outcome is a failure identifying `notes.json`, `Figure 1` and `#fig-points`. The table link to `#tbl-points` has the same issue. A plain Str containing `Figure 1` passes through as plain text.
+
+## Current prototype implementation
 
 Pandoc's Djot writer renders ordinary document content. The [Lua filter](../.converter/verso.lua) adapts heading tags, attributed spans and blocks, figures, rectangular tables, and Blueprint statements and references. Each invocation reads one chapter. Ordinary prose, lists, math and footnote bodies go through Pandoc's writer. Footnote labels are unique within each chapter, including in headings and nested blocks. Footnote bodies use Verso’s inline format, with line breaks between paragraphs. Figures and rectangular tables keep caption text when the export supplies it. Tables use Verso's `table` directive. Conversion stops on unsupported column widths or cell alignment. Images use ordinary image syntax with their supplied alternate text. Image layout uses the site's default styling. Section links retain their source display text. A heading inside a block remains in that block and keeps its reference target. Inline code and code blocks retain their attributes and reference targets. Subscripts, superscripts, strikethrough, underlining, small caps and hard line breaks use Verso roles.
 
