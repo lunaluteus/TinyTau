@@ -6,13 +6,11 @@ The human project publishes Pandoc JSON. TinyTau generates Verso chapters in man
 
 The release tagged `ast-<human-commit-sha>` contains `ast.tar.gz`. Its manifest lists chapters and assets relative to the archive root.
 
-```json
-{"version": 1, "documents": ["notes.json", "reading.json"], "assets": ["assets/points.svg"]}
-```
+The example release contains the chapters `notes.json` and `reading.json` and the image `assets/points.svg`.
 
 ## Pandoc → Verso (draft)
 
-The table abbreviates Pandoc constructors. Convert children in source order. Use ordinary Djot writer output for text, paragraphs, lists, emphasis, strong text, quotes, math and code. If conversion or reference resolution fails, surface the error.
+Convert children in source order. Use ordinary Djot writer output for text, paragraphs, lists, emphasis, strong text, quotes, math and code. If conversion or reference resolution fails, surface the error.
 
 | Pandoc input | Verso output |
 | --- | --- |
@@ -39,15 +37,19 @@ Keep the published link body, including formatting. Resolve relative paths from 
 | Other document fragment | `{ref "notes.json#fig-points" (domain := pandocAnchor)}[Figure 1]`. The labeled element registers the same key. |
 | External URL or asset | Ordinary link with its supplied text and destination. |
 
-### Examples from the locked release
+### What the author wrote → what Verso receives
 
-**Section heading.** Pandoc input in `notes.json`:
+These excerpts come from the source revision used by the locked release.
 
-```json
-{"t":"Header","c":[1,["sec-addition",[],[]],[{"t":"Str","c":"Addition"}]]}
+**Section heading**
+
+Quarto:
+
+```markdown
+# Addition {#sec-addition}
 ```
 
-Verso output:
+Verso:
 
 ```lean
 # Addition
@@ -56,59 +58,43 @@ tag := "notes.json#sec-addition"
 %%%
 ```
 
-**Image.** Pandoc input in the same chapter:
+**Link to a lemma in another chapter**
 
-```json
-{"t":"Image","c":[
-  ["",[],[["width","60%"],["fig-alt","Two black points connected by a horizontal line."],["alt","Two black points connected by a horizontal line."]]],
-  [],
-  ["assets/points.svg",""]
-]}
+Quarto: `[the right identity lemma](notes.qmd#lem-zero)`
+
+Verso: `{bpref "lem-zero"}[the right identity lemma]`
+
+**Figure and table references**
+
+Quarto:
+
+```markdown
+See @fig-points and @tbl-points.
 ```
 
-Verso output:
+Verso:
+
+```lean
+See {ref "notes.json#fig-points" (domain := pandocAnchor)}[Figure 1] and {ref "notes.json#tbl-points" (domain := pandocAnchor)}[Table 1].
+```
+
+Quarto supplies the words “Figure 1” and “Table 1”. The published chapter omits both target IDs, so Verso reports unresolved references.
+
+**Image**
+
+Quarto:
+
+```markdown
+![Two points](assets/points.svg){#fig-points width=60% fig-alt="Two black points connected by a horizontal line."}
+```
+
+Verso:
 
 ```markdown
 ![Two black points connected by a horizontal line.](/assets/points.svg)
 ```
 
-The bracketed text comes from `alt`. The image has no ID. The output leaves its width to the site.
-
-**Reference to the figure.** A separate Pandoc node in that chapter supplies the displayed words and the destination:
-
-```json
-{"t":"Link","c":[
-  ["",["quarto-xref"],[]],
-  [{"t":"Str","c":"Figure"},{"t":"Str","c":"\u00a0"},{"t":"Str","c":"1"}],
-  ["#fig-points",""]
-]}
-```
-
-Verso output:
-
-```lean
-{ref "notes.json#fig-points" (domain := pandocAnchor)}[Figure 1]
-```
-
-The published link body supplies both `Figure` and `1`, including the nonbreaking space between them. The release contains no target named `fig-points`, so Verso reports an unresolved reference when building the book.
-
-**Reference to a lemma from another chapter.** Pandoc input in `reading.json`:
-
-```json
-{"t":"Link","c":[
-  ["",[],[]],
-  [{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"right"},{"t":"Space"},{"t":"Str","c":"identity"},{"t":"Space"},{"t":"Str","c":"lemma"}],
-  ["notes.qmd#lem-zero",""]
-]}
-```
-
-Verso output:
-
-```lean
-{bpref "lem-zero"}[the right identity lemma]
-```
-
-The statement label supplies the Blueprint key. The words in the brackets come directly from the link body.
+“Two points” is the author's caption. The locked export omits that caption and the figure ID. It retains the alternative text and width; the converter emits the alternative text and drops the width.
 
 ## Run
 
