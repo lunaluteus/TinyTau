@@ -143,12 +143,9 @@ function Pandoc(doc)
   end
   local function attrs(element, omit)
     local args, named = {}, {}
+    if element.identifier ~= "" then args[1] = quote(element.identifier) end
     for _, class in ipairs(element.classes) do
-      if class ~= "quarto-xref" then args[#args + 1] = ident(class) end
-    end
-    if element.identifier ~= "" then
-      args[#args + 1] = quote(tag(element))
-      named[#named + 1] = "(id := " .. quote(element.identifier) .. ")"
+      if class ~= "quarto-xref" then args[#args + 1] = "+" .. ident(class) end
     end
     for name, value in pairs(element.attributes) do
       assert(not name:lower():match("^on"), document .. ": unsupported event handler attribute")

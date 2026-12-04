@@ -244,6 +244,7 @@ def write_modules(archive, work, output, source_url):
         source = (
             "import TinyTauBlueprint.Markup\n\n"
             "open Verso.Genre Verso.Genre.Manual Informal TinyTauBlueprint\n\n"
+            f"set_option tinytau.anchorPrefix {json.dumps(tag)}\n\n"
             f"#doc (Manual) {json.dumps(title, ensure_ascii=False)} =>\n%%%\ntag := {json.dumps(tag, ensure_ascii=False)}{file_metadata}\n%%%\n\n{body}\n"
         )
         (output / f"{module}.lean").write_text(source, encoding="utf-8")

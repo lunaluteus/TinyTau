@@ -2,6 +2,8 @@ import TinyTauBlueprint.Markup
 
 open Verso.Genre Verso.Genre.Manual Informal TinyTauBlueprint
 
+set_option tinytau.anchorPrefix "notes.json#"
+
 #doc (Manual) "Arithmetic" =>
 %%%
 tag := "notes.json#"
@@ -17,7 +19,7 @@ Zero is the smallest natural number.
 :::
 
 :::lemma_ "lem-zero"
-{span «theorem-title»}[*Lemma 1 (Right identity with _zero_)*] For every natural number $`n`, $`n + 0 = n`.
+{span +«theorem-title»}[*Lemma 1 (Right identity with _zero_)*] For every natural number $`n`, $`n + 0 = n`.
 :::
 
 :::theorem "thm-successor"
@@ -40,8 +42,8 @@ Evaluate the successor of one.
 One is the successor of zero.
 :::
 
-:::div proof remark "notes.json#rem-reading" (id := "rem-reading")
-{span «proof-title»}[_Remark 1_.] See {bpref "lem-zero"}[] and {ref "notes.json#sec-addition"}[Section {astSectionNumber "notes.json#sec-addition"}[1]].
+:::div "rem-reading" +proof +remark
+{span +«proof-title»}[_Remark 1_.] See {bpref "lem-zero"}[] and {ref "notes.json#sec-addition"}[Section {astSectionNumber "notes.json#sec-addition"}[1]].
 :::
 
 - An _emphasized_ item.
