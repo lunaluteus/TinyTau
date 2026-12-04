@@ -1,0 +1,55 @@
+---
+title: Arithmetic
+filters:
+  - at: pre-render
+    path: normalize-json.lua
+---
+
+# Addition {#sec-addition}
+
+::: {#def-zero}
+Zero is the smallest natural number.
+:::
+
+::: {#lem-zero}
+## Right identity with *zero*
+
+For every natural number $n$, $n + 0 = n$.
+:::
+
+:::: {#thm-successor}
+For every natural number $n$, $n + 1$ is its successor.
+
+::: {.proof}
+This follows from the recursive definition of addition.
+:::
+::::
+
+::: {#prp-two}
+Two is the successor of one.
+:::
+
+::: {.proof data-proves="prp-two"}
+Evaluate the successor of one.
+:::
+
+::: {#cor-one}
+One is the successor of zero.
+:::
+
+::: {#rem-reading}
+See @lem-zero and @sec-addition.
+:::
+
+- An *emphasized* item.
+- A **strongly marked** item.
+
+![Two points](assets/points.svg){#fig-points width=60% fig-alt="Two black points connected by a horizontal line."}
+
+| Point | Count |
+| ----- | ----- |
+| The pair | 2 |
+
+: Count of the displayed points {#tbl-points}
+
+See @fig-points and @tbl-points.
