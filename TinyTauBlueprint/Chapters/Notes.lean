@@ -17,9 +17,7 @@ Zero is the smallest natural number.
 :::
 
 :::lemma_ "lem-zero"
-{span "" "[[\"class\",\"theorem-name\"]]"}[Right identity with _zero_]
-
-For every natural number $`n`, $`n + 0 = n`.
+{span "" "[[\"class\",\"theorem-title\"]]"}[*Lemma 1 (Right identity with _zero_)*] For every natural number $`n`, $`n + 0 = n`.
 :::
 
 :::theorem "thm-successor"
@@ -49,18 +47,9 @@ One is the successor of zero.
 - An _emphasized_ item.
 - A *strongly marked* item.
 
-::::astFigure "notes.json#fig-points" "[[\"id\",\"fig-points\"]]"
 {astImage "/assets/points.svg" "Two black points connected by a horizontal line." "" "" "[[\"fig-alt\",\"Two black points connected by a horizontal line.\"],[\"width\",\"60%\"]]"}[]
 
-:::astFigureCaption
-Two points
-:::
-::::
-
-:::::div "notes.json#tbl-points" "[[\"id\",\"tbl-points\"]]"
 ::::astTableFormat "--"
-Count of the displayed points
-
 :::table +header
 *
   * Point
@@ -70,6 +59,5 @@ Count of the displayed points
   * 2
 :::
 ::::
-:::::
 
-See {ref "notes.json#fig-points" (domain := pandocAnchor)}[Figure 1] and {ref "notes.json#tbl-points" (domain := pandocAnchor)}[Table 1].
+See {span "" "[]"}[Figure 1] and {span "" "[]"}[Table 1].
