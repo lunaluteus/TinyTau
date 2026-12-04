@@ -1,153 +1,185 @@
-# From Quarto to a Verso Blueprint
+# Pandoc AST to Verso Blueprint Specification
 
-TinyTau turns published chapters into a Lean Blueprint. The author’s text and its order come first. Each example shows the original Quarto, the native output of `quarto render <chapter>.qmd --to native` (Quarto 1.11.9), and the Verso that TinyTau generates from the published bundle.
+TinyTau converts a published bundle of Pandoc JSON AST documents into a Lean Verso Blueprint. The converter takes Pandoc AST directly as its input contract—it does not depend on any upstream authoring tool—and preserves the author's text, numbering, and source order.
 
-## A definition
+## Design principles
 
-**Quarto**
-```markdown
-::: {#def-zero}
-Zero is the smallest natural number.
-:::
-```
-**Pandoc native**
+1. **Minimal Verso surface**: Target native Verso, `VersoManual`, and `VersoBlueprint` syntax. The only custom Verso extensions are one symmetric container pair—`:::div` (block) and `{span}` (inline)—used to preserve `id`, `classes`, and named attributes on blocks and inlines.
+2. **Two-layer conversion**:
+   - **Layer 1 (General Pandoc AST)**: Convert every standard Pandoc `Block`, `Inline`, `Link`, and `Meta` node into Verso, wrapping attributed nodes with `:::div` / `{span}`.
+   - **Layer 2 (Blueprint specialization)**: Promote theorem-like `Div`s and `proof` `Div`s into `VersoBlueprint` directives and map statement references to `{bpref}`.
+3. **Transparent content**: Do not strip or rewrite authored/upstream numbering or title spans (such as `theorem-title` or `proof-title`).
+4. **Strict references**: Always emit Verso references for document-internal links. If a target anchor is missing from the published AST, let Verso fail the build rather than silently degrading to plain text.
+
+## Document metadata and anchor keys
+
+Each chapter in the bundle has a root-relative path with its `.json` extension removed and a leading `/` (for example, `notes.json` → `/notes`, `ch1/notes.json` → `/ch1/notes`).
+
+- **Chapter title**: Plain-text stringification of `Meta.title`, falling back to the filename stem.
+- **Chapter tag**: `"/<doc>#"` (e.g. `"/notes#"`).
+- **Anchor prefix**: Each generated chapter sets `set_option tinytau.anchorPrefix "/<doc>#"` so that any `:::div` or `{span}` with an `id` registers `"/<doc>#<id>"` in the `pandocAnchor` domain.
+
+## Container syntax (`:::div` and `{span}`)
+
+An element is *attributed* if its `id` is non-empty, it has at least one class, or it has at least one key-value attribute.
+
+- `id` → positional string argument `"id"`
+- each class → flag `+cls` (quoting non-identifier names with guillemets, e.g. `+«csl-entry»`)
+- each attribute `(k, v)` → named argument `(k := "v")` (sorted by key)
+
+Example:
+
 ```haskell
-Div ("def-zero", ["theorem", "definition"], [])
-  [Para [Span ("", ["theorem-title"], []) [Strong [Str "Definition", Space, Str "1"]],
-         Space, Str "Zero", Space, Str "is", Space, Str "the", Space,
-         Str "smallest", Space, Str "natural", Space, Str "number."]]
+Div ("rem-reading", ["proof", "remark"], []) [...]
 ```
-**Verso**
+
 ```lean
-:::definition "def-zero"
-Zero is the smallest natural number.
+:::div "rem-reading" +proof +remark
+...
 :::
 ```
 
-## Section heading
+## Layer 1: Standard Pandoc AST → Verso
 
-**Quarto**
-```markdown
-# Addition {#sec-addition}
-```
+Convert all children in source order.
+
+### Blocks
+
+| Pandoc `Block` | Verso output |
+| --- | --- |
+| `Plain`, `Para` | Ordinary paragraph. |
+| `BlockQuote` | Native blockquote (`> ...`). |
+| `BulletList` | Native unordered list (`- ...`). |
+| `OrderedList` | Native ordered list (`1. ...`), preserving the starting number; list style and delimiter use Verso defaults. |
+| `DefinitionList` | Native Verso definition list (`: term`). |
+| `CodeBlock` | Fenced code block. If attributed, wrap in `:::div`. |
+| `RawBlock` | Fenced code block containing the raw text. |
+| `Header` (top-level) | Native `#` heading, flattening skipped levels to satisfy Verso's hierarchy rule. Emit `tag := "/<doc>#<id>"` when `id` is non-empty, and `number := false` when class `unnumbered` is present. |
+| `Header` (nested inside a block) | Bold paragraph (`*...*`), since Verso disallows nested headings. If attributed, wrap in `{span}`. |
+| `Div` | If attributed, `:::div` with its attributes; otherwise unwrap its child blocks. |
+| `Figure` | Emit child blocks followed by caption blocks. If attributed, wrap in `:::div`. |
+| `Table` | `VersoManual` `:::table` (with `+header` when a header row is present), emitting rows and cells in order, alongside caption blocks. If attributed, wrap in `:::div`. Column alignments and widths are ignored. Spanning cells, multiple bodies, footers, or empty tables raise a conversion error. |
+| `LineBlock` | One paragraph per line. |
+| `HorizontalRule` | Omitted (Verso has no native `<hr>`). |
+
+### Inlines
+
+| Pandoc `Inline` | Verso output |
+| --- | --- |
+| `Str`, `Space`, `SoftBreak` | Ordinary text, space, and soft line break. |
+| `Emph`, `Strong` | Native emphasis (`_..._`) and bold (`*...*`). |
+| `Code` | Native inline code. If attributed, wrap in `{span}`. |
+| `RawInline` | Native inline code containing the raw text. |
+| `Math` (`InlineMath`, `DisplayMath`) | Native Verso inline/display math. |
+| `Quoted` | Ordinary quoted text. |
+| `Cite` | Unwrap and convert its rendered inline content (including any inner links). |
+| `Image` | Native `![alt](url)`, using `alt` attribute if present, else stringified caption; local asset URLs resolve to `/<asset-path>`. If attributed, wrap in `{span}`. |
+| `Note` | Native Verso footnote (`[^n]` with definition at chapter end). Multi-paragraph note content is flattened to inlines. |
+| `Span` | If attributed, `{span}` with its attributes; otherwise unwrap its child inlines. |
+| `LineBreak` | Degraded to a soft break / space (Verso has no native `<br>`). |
+| `Superscript`, `Subscript`, `Strikeout`, `Underline`, `SmallCaps` | Unwrap child inlines (formatting dropped). |
+| `Link` | See [Links and cross-references](#links-and-cross-references) below. If attributed (beyond the destination), wrap in `{span}`. |
+
+### Links and cross-references
+
+Preserve the link's inline content and formatting. Resolve relative paths against the referring chapter and leading `/` against the bundle root; a bare `#fragment` refers to the current chapter. Document paths with extensions `.json`, `.qmd`, `.md`, `.markdown`, `.tex`, `.html`, or `.htm` normalize to the root-relative path without extension (`/<doc>`).
+
+| Destination | Verso output |
+| --- | --- |
+| Whole chapter (`/<doc>`) | `{ref "/<doc>#"}[text]` |
+| Section (`sec-` or `sec:` fragment) | `{ref "/<doc>#<id>"}[text]` |
+| Statement (`def`, `lem`, `prp`, `thm`, or `cor` followed by `-` or `:`) | `{bpref "<id>"}[text]` |
+| Any other document fragment | `{ref "/<doc>#<id>" (domain := pandocAnchor)}[text]` |
+| External URL or bundle asset | Ordinary link `[text](url)` (local asset normalized to `/<asset-path>`). |
+
+All document references are emitted unconditionally (**strict mode**): missing targets fail the Verso build.
+
+## Layer 2: Blueprint specialization
+
+On top of Layer 1, specific `Div`s are promoted to `VersoBlueprint` directives:
+
+### Statements
+
+A `Div` is recognized as a Blueprint statement if:
+- its `id` prefix (before `-` or `:`) is `def`, `lem`, `prp`, `thm`, or `cor`, or
+- its `classes` contain `definition`, `lemma`, `proposition`, `corollary`, or `theorem` (checking specific subclasses before the general `theorem` class).
+
+| Kind | Verso Blueprint directive |
+| --- | --- |
+| Definition (`def` / `definition`) | `:::definition "<id>"` |
+| Proposition (`prp` / `proposition`) | `:::proposition "<id>"` |
+| Lemma (`lem` / `lemma`) | `:::lemma_ "<id>"` |
+| Theorem (`thm` / `theorem`) | `:::theorem "<id>"` |
+| Corollary (`cor` / `corollary`) | `:::corollary "<id>"` |
+
+- A statement `Div` with an empty `id` raises a conversion error.
+- Child blocks are converted transparently via Layer 1 (keeping any title or numbering spans intact).
+
+### Proofs
+
+A `Div` is recognized as a Blueprint proof if its `classes` contain `proof` and do **not** contain `remark` or `solution` (so e.g. `["proof", "remark"]` remains a Layer 1 `:::div`).
+
+- A proof binds to the most recent statement `Div` in the current chapter and is emitted as `:::proof "<statement-id>"`.
+- If a proof `Div` is nested inside a statement `Div`, it is emitted immediately after that statement block.
+- A proof with no preceding statement in the chapter raises a conversion error.
+- Child blocks are converted transparently via Layer 1.
+
+## Example
+
 **Pandoc native**
+
 ```haskell
-Header 1 ("sec-addition", [], []) [Str "Addition"]
+[ Header 1 ("sec-addition", [], []) [Str "Addition"]
+, Div ("lem-zero", ["theorem", "lemma"], [])
+    [ Para [ Span ("", ["theorem-title"], [])
+               [Strong [Str "Lemma", Space, Str "1", Space, Str "(Right", Space, Str "identity)"]]
+           , Space, Str "For", Space, Str "all", Space, Math InlineMath "n", Str "." ]
+    , Div ("", ["proof"], [])
+        [ Para [ Span ("", ["proof-title"], []) [Emph [Str "Proof"], Str ". "]
+               , Str "By", Space, Str "definition." ] ]
+    ]
+, Div ("rem-reading", ["proof", "remark"], [])
+    [ Para [ Span ("", ["proof-title"], []) [Emph [Str "Remark", Space, Str "1"], Str ". "]
+           , Str "See", Space, Link ("", [], []) [Str "Lemma 1"] ("#lem-zero", "")
+           , Space, Str "and", Space, Link ("", [], []) [Str "Section 1"] ("#sec-addition", "")
+           , Str "." ] ]
+]
 ```
-**Verso**
+
+**Verso** (for `notes.json`)
+
 ```lean
 # Addition
 %%%
-tag := "notes.json#sec-addition"
+tag := "/notes#sec-addition"
 %%%
+
+:::lemma_ "lem-zero"
+{span +«theorem-title»}[*Lemma 1 (Right identity)*] For all $`n`.
+:::
+
+:::proof "lem-zero"
+{span +«proof-title»}[_Proof_. ]By definition.
+:::
+
+:::div "rem-reading" +proof +remark
+{span +«proof-title»}[_Remark 1_. ]See {bpref "lem-zero"}[Lemma 1] and {ref "/notes#sec-addition"}[Section 1].
+:::
 ```
 
-## Link to a lemma in another chapter
+## Published bundle and commands
 
-**Quarto**
-```markdown
-[the right identity lemma](notes.qmd#lem-zero)
-```
-**Pandoc native**
-```haskell
-Link ("", [], [])
-  [Str "the", Space, Str "right", Space, Str "identity", Space, Str "lemma"]
-  ("notes.qmd#lem-zero", "")
-```
-**Verso**
-```lean
-{bpref "lem-zero"}[the right identity lemma]
-```
-
-## Image
-
-**Quarto**
-```markdown
-![Two points](assets/points.svg){#fig-points width=60% fig-alt="Two black points connected by a horizontal line."}
-```
-**Pandoc native**
-```haskell
-Plain [Image ("", [], [("width", "60%"),
-                       ("fig-alt", "Two black points connected by a horizontal line."),
-                       ("alt", "Two black points connected by a horizontal line.")])
-             [] ("assets/points.svg", "")]
-```
-**Verso**
-```markdown
-![Two black points connected by a horizontal line.](/assets/points.svg)
-```
-
-Quarto’s native renderer warns that it emits a placeholder for `FloatRefTarget`. “Two points” is the author's caption. The locked export omits that caption and the figure ID. It retains the alternative text and width; the converter emits the alternative text and drops the width.
-
-## Figure and table references
-
-**Quarto**
-```markdown
-See @fig-points and @tbl-points.
-```
-**Pandoc native**
-```haskell
-Para [Str "See", Space,
-      Link ("", ["quarto-xref"], []) [Str "Figure", Str "\160", Str "1"] ("#fig-points", ""),
-      Space, Str "and", Space,
-      Link ("", ["quarto-xref"], []) [Str "Table", Str "\160", Str "1"] ("#tbl-points", ""),
-      Str "."]
-```
-**Verso**
-```lean
-See {ref "notes.json#fig-points" (domain := pandocAnchor)}[Figure 1] and {ref "notes.json#tbl-points" (domain := pandocAnchor)}[Table 1].
-```
-
-Quarto supplies the words “Figure 1” and “Table 1”. The published chapter omits both target IDs, so Verso reports unresolved references.
-
-## Pandoc → Verso (draft)
-
-Convert children in source order. Use ordinary Djot writer output for text, paragraphs, lists, emphasis, strong text, quotes, math and code. If conversion or reference resolution fails, surface the error.
-
-| Pandoc input | Verso output |
-| --- | --- |
-| Document title; Header with ID | Chapter title; heading at its place in the hierarchy, with a section tag. |
-| Div or Span with attributes | `:::div "aside" +remark` or `{span +remark}[text]`; carry the supplied ID, classes and named attributes. |
-| Labeled definition, lemma, proposition, theorem or corollary Div | Corresponding Blueprint directive with the original label, e.g. `:::lemma_ "lem-zero"`. Keep authored title and body. |
-| Proof Div inside or directly after a statement | `:::proof "thm-successor"` for that statement. Remarks and solutions keep their own classes. |
-| Image | Ordinary image syntax with the asset path and alt text. Use the description when alt is absent. Image width follows site layout. |
-| Figure or Table | Keep its ID, caption and children. Emit table rows and cells in order using `:::table`, with `+header` for a header row. |
-| Note | Footnote at the original position, with its paragraphs and links. |
-| Cite with publisher-rendered content | Emit its inline content, including links. A bare document reference such as `@fig-points` uses the reference mapping below and its supplied text. |
-| Subscript, superscript, strikeout, underline or small caps | `{inlineFormat "Superscript"}[2]` for a superscript; use the corresponding kind for the others. |
-| LineBreak or HorizontalRule | `{hardBreak}[]` or a `:::horizontalRule` block. |
-
-### References
-
-Keep the published link body, including formatting. Resolve relative paths from the referring chapter and leading `/` from the bundle root. A fragment alone refers to the current chapter. In the examples, `notes.json` is the chapter's path in the manifest.
-
-| Destination supplied by the document | Verso output |
-| --- | --- |
-| Whole chapter | `{ref "notes.json#"}[the full chapter]` |
-| Section (`sec-` or `sec:`) | `{ref "notes.json#sec-addition"}[the addition section]` |
-| Statement (`def`, `lem`, `prp`, `thm`, `cor` followed by `-` or `:`) | `{bpref "lem-zero"}[the right identity lemma]` |
-| Other document fragment | `{ref "notes.json#fig-points" (domain := pandocAnchor)}[Figure 1]`. The labeled element registers the same key. |
-| External URL or asset | Ordinary link with its supplied text and destination. |
-
-## Published bundle
-
-The release tagged `ast-<human-commit-sha>` contains `ast.tar.gz`. Its manifest lists chapters and assets relative to the archive root.
-
-The example release contains the chapters `notes.json` and `reading.json` and the image `assets/points.svg`.
-
-## Run
+The upstream release tagged `ast-<human-commit-sha>` contains `ast.tar.gz`, whose `manifest.json` lists chapters (`documents`) and static files (`assets`) relative to the archive root.
 
 From the bundle root, convert a chapter with Pandoc 3.10:
 
 ```sh
-pandoc --from=json --to=djot --wrap=none --lua-filter=/path/to/TinyTau/.converter/verso.lua reading.json
+pandoc --from=json --to=djot --wrap=none --lua-filter=/path/to/TinyTau/.converter/verso.lua notes.json
 ```
 
-From the TinyTau checkout, sync the published bundle or check the generated chapters against the lock:
+From the TinyTau checkout, synchronize or verify against the pinned lock:
 
 ```sh
 python3 .tinytau/ast/sync.py sync
 python3 .tinytau/ast/sync.py check
 ```
-
-See the [README](../README.md) for build instructions and the [Blueprint source rules](../.tinytau/schema/roadmap.md) for chapter and companion ownership.
