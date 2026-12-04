@@ -68,15 +68,6 @@ local function is_proof(block)
   return block.t == "Div" and has(block, "proof") and not has(block, "remark") and not has(block, "solution")
 end
 
-local function document_tag(path, label)
-  if path:match("^[%w_%-]+%.json$") and not path:find("___", 1, true)
-      and not path:match("^pandoc%-utf8%-") and label:match("^[%w_%-]*$") then
-    return path .. "#" .. label
-  end
-  local function hex(s) return (s:gsub(".", function(c) return ("%02x"):format(c:byte()) end)) end
-  return "pandoc-utf8-" .. hex(path) .. (label == "" and "" or "-" .. hex(label))
-end
-
 local function unescape(s)
   return (s:gsub("%%(%x%x)", function(h) return string.char(tonumber(h, 16)) end))
 end
@@ -87,9 +78,9 @@ function Pandoc(doc)
   local quote = pandoc.json.encode
   local title = doc.meta.title and pandoc.utils.stringify(doc.meta.title)
       or pandoc.path.split_extension(pandoc.path.filename(document))
-  doc.meta["chapter-info"] = pandoc.MetaInlines({pandoc.RawInline("djot", quote({title, document_tag(document, "")}))})
+  doc.meta["chapter-info"] = pandoc.MetaInlines({pandoc.RawInline("djot", quote({title, document .. "#"}))})
   local function tag(element)
-    return element.identifier ~= "" and document_tag(document, element.identifier) or ""
+    return element.identifier ~= "" and document .. "#" .. element.identifier or ""
   end
   -- Resolve bundle-relative paths lexically, including references to other chapters.
   local function resolve(path)
@@ -130,7 +121,7 @@ function Pandoc(doc)
     label = unescape(label)
     local kind = prefix(label)
     if statements[kind] then return {kind = "statement", key = label} end
-    return {kind = (label == "" or kind == "sec") and "section" or "anchor", key = document_tag(dest, label)}
+    return {kind = (label == "" or kind == "sec") and "section" or "anchor", key = dest .. "#" .. label}
   end
   local function ident(name)
     if name:match("^[%a_][%w_]*$") then return name end
