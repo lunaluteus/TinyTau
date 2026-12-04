@@ -1,8 +1,5 @@
 ---
 title: Arithmetic
-filters:
-  - at: pre-render
-    path: normalize-json.lua
 ---
 
 # Addition {#sec-addition}
