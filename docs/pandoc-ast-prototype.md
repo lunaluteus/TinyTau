@@ -44,11 +44,11 @@ Examples abbreviate Pandoc constructors and omit empty fields. Apply the rules r
 
 ### Link mapping
 
-Resolve the destination against the referring chapter or, for a path starting in `/`, the bundle root. A fragment alone refers to the current chapter. Use the actual target node to choose the role. The scoped name consists of the target's manifest path, `#`, and its literal ID. Keep the publisher's link text and inline markup in every case.
+Resolve the destination against the referring chapter or, for a path starting in `/`, the bundle root. A fragment alone refers to the current chapter. Choose the role from the reference supplied by the publisher. An empty fragment denotes a chapter. The `sec-` and `sec:` prefixes denote sections. The `def`, `lem`, `prp`, `thm` and `cor` prefixes followed by `-` or `:` denote Blueprint statements. Other document fragments use the generic anchor domain. Verso resolves the emitted reference at build time. The scoped name consists of the target's manifest path, `#`, and its literal ID. Keep the publisher's link text and inline markup in every case.
 
 | Target | Proposed output |
 | --- | --- |
-| Whole chapter or section heading | `{ref "notes.json#"}[the full chapter]` or `{ref "notes.json#intro"}[Overview]` |
+| Whole chapter or section-prefixed reference | `{ref "notes.json#"}[the full chapter]` or `{ref "notes.json#sec-intro"}[Overview]` |
 | Blueprint statement | `{bpref "lem-zero"}[the right identity lemma]` |
 | Labeled generic element, figure, table or bibliography entry | `{ref "notes.json#fig-points" (domain := pandocAnchor)}[Figure 1]`. Register that same key on the target. This draft uses the prototype's existing generic domain. |
 | External URL or published asset | An ordinary link with its supplied body and URL, resolving the asset path as needed. |
@@ -59,8 +59,8 @@ Resolve the destination against the referring chapter or, for a path starting in
 **Ordinary heading.** For these two nodes in the same chapter:
 
 ```text
-Header(1, id="intro", [Str("Overview")])
-Link([Str("Overview")], "#intro")
+Header(1, id="sec-intro", [Str("Overview")])
+Link([Str("Overview")], "#sec-intro")
 ```
 
 the required Verso source is:
@@ -68,13 +68,13 @@ the required Verso source is:
 ```lean
 # Overview
 %%%
-tag := "notes.json#intro"
+tag := "notes.json#sec-intro"
 %%%
 
-{ref "notes.json#intro"}[Overview]
+{ref "notes.json#sec-intro"}[Overview]
 ```
 
-The prototype currently guesses the reference domain from the ID prefix and gets this case wrong.
+The publisher supplies the section label in both nodes. If the emitted reference fails to resolve, surface the build error with the source reference.
 
 **Image from the locked release.** The published Image has source `assets/points.svg`, width `60%`, and the same sentence in `alt` and `fig-alt`. Its ID and inline description are empty. The proposed output is:
 
