@@ -41,7 +41,13 @@ Keep the published link body, including formatting. Resolve relative paths from 
 
 ### Examples from the locked release
 
-The header `Header(1, id="sec-addition", [Str("Addition")])` becomes:
+**Section heading.** Pandoc input in `notes.json`:
+
+```json
+{"t":"Header","c":[1,["sec-addition",[],[]],[{"t":"Str","c":"Addition"}]]}
+```
+
+Verso output:
 
 ```lean
 # Addition
@@ -50,13 +56,59 @@ tag := "notes.json#sec-addition"
 %%%
 ```
 
-The Image supplies `assets/points.svg` and the same sentence in `alt` and `fig-alt`. It becomes:
+**Image.** Pandoc input in the same chapter:
+
+```json
+{"t":"Image","c":[
+  ["",[],[["width","60%"],["fig-alt","Two black points connected by a horizontal line."],["alt","Two black points connected by a horizontal line."]]],
+  [],
+  ["assets/points.svg",""]
+]}
+```
+
+Verso output:
 
 ```markdown
 ![Two black points connected by a horizontal line.](/assets/points.svg)
 ```
 
-The chapter also supplies a Link to `#fig-points` with body `Figure 1`. The converter emits the reference shown above. The published chapter contains no such target, so the build reports the unresolved reference.
+The bracketed text comes from `alt`. The image has no ID. The output leaves its width to the site.
+
+**Reference to the figure.** A separate Pandoc node in that chapter supplies the displayed words and the destination:
+
+```json
+{"t":"Link","c":[
+  ["",["quarto-xref"],[]],
+  [{"t":"Str","c":"Figure"},{"t":"Str","c":"\u00a0"},{"t":"Str","c":"1"}],
+  ["#fig-points",""]
+]}
+```
+
+Verso output:
+
+```lean
+{ref "notes.json#fig-points" (domain := pandocAnchor)}[Figure 1]
+```
+
+The published link body supplies both `Figure` and `1`, including the nonbreaking space between them. The release contains no target named `fig-points`, so Verso reports an unresolved reference when building the book.
+
+**Reference to a lemma from another chapter.** Pandoc input in `reading.json`:
+
+```json
+{"t":"Link","c":[
+  ["",[],[]],
+  [{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"right"},{"t":"Space"},{"t":"Str","c":"identity"},{"t":"Space"},{"t":"Str","c":"lemma"}],
+  ["notes.qmd#lem-zero",""]
+]}
+```
+
+Verso output:
+
+```lean
+{bpref "lem-zero"}[the right identity lemma]
+```
+
+The statement label supplies the Blueprint key. The words in the brackets come directly from the link body.
 
 ## Run
 
