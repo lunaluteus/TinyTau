@@ -4,65 +4,37 @@ TinyTau turns published chapters into a Lean Blueprint. The author’s text and 
 
 ## A definition
 
-The author writes a labeled block.
-
+**Quarto**
 ```markdown
 ::: {#def-zero}
 Zero is the smallest natural number.
 :::
 ```
-
 **Pandoc native**
-
 ```haskell
-Div
-    ( "def-zero" , [ "theorem" , "definition" ] , [] )
-    [ Para
-        [ Span
-            ( "" , [ "theorem-title" ] , [] )
-            [ Strong [ Str "Definition" , Space , Str "1" ] ]
-        , Space
-        , Str "Zero"
-        , Space
-        , Str "is"
-        , Space
-        , Str "the"
-        , Space
-        , Str "smallest"
-        , Space
-        , Str "natural"
-        , Space
-        , Str "number."
-        ]
-    ]
+Div ("def-zero", ["theorem", "definition"], [])
+  [Para [Span ("", ["theorem-title"], []) [Strong [Str "Definition", Space, Str "1"]],
+         Space, Str "Zero", Space, Str "is", Space, Str "the", Space,
+         Str "smallest", Space, Str "natural", Space, Str "number."]]
 ```
-
 **Verso**
-
 ```lean
 :::definition "def-zero"
 Zero is the smallest natural number.
 :::
 ```
 
-## Headings and links
+## Section heading
 
-**Section heading**
-
-Quarto:
-
+**Quarto**
 ```markdown
 # Addition {#sec-addition}
 ```
-
 **Pandoc native**
-
 ```haskell
-Header 1 ( "sec-addition" , [] , [] ) [ Str "Addition" ]
+Header 1 ("sec-addition", [], []) [Str "Addition"]
 ```
-
-Verso:
-
+**Verso**
 ```lean
 # Addition
 %%%
@@ -70,96 +42,58 @@ tag := "notes.json#sec-addition"
 %%%
 ```
 
-**Link to a lemma in another chapter**
+## Link to a lemma in another chapter
 
-Quarto: `[the right identity lemma](notes.qmd#lem-zero)`
-
+**Quarto**
+```markdown
+[the right identity lemma](notes.qmd#lem-zero)
+```
 **Pandoc native**
-
 ```haskell
-Link
-        ( "" , [] , [] )
-        [ Str "the"
-        , Space
-        , Str "right"
-        , Space
-        , Str "identity"
-        , Space
-        , Str "lemma"
-        ]
-        ( "notes.qmd#lem-zero" , "" )
+Link ("", [], [])
+  [Str "the", Space, Str "right", Space, Str "identity", Space, Str "lemma"]
+  ("notes.qmd#lem-zero", "")
+```
+**Verso**
+```lean
+{bpref "lem-zero"}[the right identity lemma]
 ```
 
-Verso: `{bpref "lem-zero"}[the right identity lemma]`
+## Image
 
-## An image and its references
-
-**Image**
-
-Quarto:
-
+**Quarto**
 ```markdown
 ![Two points](assets/points.svg){#fig-points width=60% fig-alt="Two black points connected by a horizontal line."}
 ```
-
 **Pandoc native**
-
 ```haskell
-Plain
-    [ Image
-        ( ""
-        , []
-        , [ ( "width" , "60%" )
-          , ( "fig-alt"
-            , "Two black points connected by a horizontal line."
-            )
-          , ( "alt" , "Two black points connected by a horizontal line." )
-          ]
-        )
-        []
-        ( "assets/points.svg" , "" )
-    ]
+Plain [Image ("", [], [("width", "60%"),
+                       ("fig-alt", "Two black points connected by a horizontal line."),
+                       ("alt", "Two black points connected by a horizontal line.")])
+             [] ("assets/points.svg", "")]
 ```
-
-Verso:
-
+**Verso**
 ```markdown
 ![Two black points connected by a horizontal line.](/assets/points.svg)
 ```
 
 “Two points” is the author's caption. The locked export omits that caption and the figure ID. It retains the alternative text and width; the converter emits the alternative text and drops the width.
 
-**Figure and table references**
+## Figure and table references
 
-Quarto:
-
+**Quarto**
 ```markdown
 See @fig-points and @tbl-points.
 ```
-
 **Pandoc native**
-
 ```haskell
-Para
-    [ Str "See"
-    , Space
-    , Link
-        ( "" , [ "quarto-xref" ] , [] )
-        [ Str "Figure" , Str "\160" , Str "1" ]
-        ( "#fig-points" , "" )
-    , Space
-    , Str "and"
-    , Space
-    , Link
-        ( "" , [ "quarto-xref" ] , [] )
-        [ Str "Table" , Str "\160" , Str "1" ]
-        ( "#tbl-points" , "" )
-    , Str "."
-    ]
+Para [Str "See", Space,
+      Link ("", ["quarto-xref"], []) [Str "Figure", Str "\160", Str "1"] ("#fig-points", ""),
+      Space, Str "and", Space,
+      Link ("", ["quarto-xref"], []) [Str "Table", Str "\160", Str "1"] ("#tbl-points", ""),
+      Str "."]
 ```
-
-Verso:
-
+**Verso**
 ```lean
 See {ref "notes.json#fig-points" (domain := pandocAnchor)}[Figure 1] and {ref "notes.json#tbl-points" (domain := pandocAnchor)}[Table 1].
 ```
