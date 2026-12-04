@@ -1,0 +1,11 @@
+/.lake
+/_out
+*.log
+
+/blueprint/.lake
+/blueprint/_out
+/.luarc.json
+/.converter/__pycache__/
+/.tinytau/ast/__pycache__/
+/.tinytau/ast-sync.lock
+/.ast-stage-*/

@@ -1,0 +1,11 @@
+{
+  "upstream": {
+    "repository": "lunaluteus/TinyTau",
+    "ref": "roadmap"
+  },
+  "gh": {
+    "fix-ci": true,
+    "auto-push": true,
+    "push-min-interval": 60
+  }
+}
