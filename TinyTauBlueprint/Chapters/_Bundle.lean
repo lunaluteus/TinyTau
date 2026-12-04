@@ -6,7 +6,7 @@ open Verso.Genre
 
 #doc (Manual) "Human documents and AI contributions" =>
 
-[Source documents](https://github.com/lunaluteus/TinyTau/tree/1770b023e6ef7ea3958a019a9cee2cc65b387c4b)
+[Source documents](https://github.com/lunaluteus/TinyTau/tree/b21489a5d33ef7b1a407820a190fea20965c982f)
 
 {include 0 TinyTauBlueprint.Chapters.Notes}
 

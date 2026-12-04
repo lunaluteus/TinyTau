@@ -135,13 +135,6 @@ def statement_kind(node):
     return None
 
 
-def proof_node(node):
-    if node["t"] != "Div":
-        return False
-    _, classes, _ = node["c"][0]
-    return "proof" in classes and not {"remark", "solution"}.intersection(classes)
-
-
 def walk(value):
     if isinstance(value, list):
         for entry in value:
@@ -187,7 +180,6 @@ class Project:
     documents: dict
     targets: dict = field(init=False, default_factory=dict)
     statements: dict = field(init=False, default_factory=dict)
-    proofs: set = field(init=False, default_factory=set)
 
     def __post_init__(self):
         for path, doc in self.documents.items():
@@ -237,17 +229,17 @@ class Project:
         raise ConversionError(f"{path}: unresolved local reference {url!r}")
 
 
-def without_generated_title(blocks, css):
+def without_generated_statement_title(blocks):
     if not blocks or blocks[0]["t"] not in {"Para", "Plain"}:
         return blocks
     nodes = blocks[0]["c"]
-    if not nodes or nodes[0]["t"] != "Span" or css not in nodes[0]["c"][0][1]:
+    if not nodes or nodes[0]["t"] != "Span" or "theorem-title" not in nodes[0]["c"][0][1]:
         return blocks
     value = plain(nodes[0]["c"][1]).strip()
     # Quarto flattens authored titles into the same span. Keep any title
     # that is not the recognizable generated title, including inline markup.
     generated = re.fullmatch(
-        r"(?:(?:Definition|Proposition|Lemma|Theorem|Corollary)\s+\d+(?:[.]\d+)*[.]?|Proof[.]?)",
+        r"(?:Definition|Proposition|Lemma|Theorem|Corollary)\s+\d+(?:[.]\d+)*[.]?",
         value,
     )
     if not generated:
@@ -258,51 +250,14 @@ def without_generated_title(blocks, css):
     return ([{**blocks[0], "c": rest}] if rest else []) + blocks[1:]
 
 
-def prepare_blocks(project, path, blocks):
-    dependencies = set()
-    emitted = set()
-    result = []
-
-    def proof(node, label):
-        target = project.statements.get(label)
-        if target is None or target.document == path and label not in emitted:
-            raise ConversionError(f"{path}: proof has no preceding statement for {label!r}")
-        if label in project.proofs:
-            raise ConversionError(f"{path}: duplicate proof for {label!r}")
-        project.proofs.add(label)
-        if target.document != path:
-            dependencies.add(target.document)
-        ident, classes, pairs = attr_for(node)
-        attributes = dict(pairs)
-        if attributes.get("data-proves", label) != label:
-            raise ConversionError(f"{path}: nested proof target disagrees with {label!r}")
-        attributes["data-proves"] = label
-        return {**node, "c": [[ident, classes, list(attributes.items())],
-                              without_generated_title(node["c"][1], "proof-title")]}
-
-    for block in blocks:
-        if form := statement_kind(block):
-            attr, body = block["c"]
-            label = attr[0]
-            emitted.add(label)
-            final = next((i for i in range(len(body) - 1, -1, -1) if not is_html_comment(body[i])), -1)
-            nested = None
-            if final >= 0 and proof_node(body[final]) and sum(map(proof_node, body)) == 1:
-                nested = body[final]
-                body = body[:final] + body[final + 1:]
-            result.append({**block, "c": [attr, without_generated_title(body, "theorem-title")]})
-            if nested:
-                result.append(proof(nested, label))
-        elif proof_node(block) and (label := dict(attr_for(block)[2]).get("data-proves")):
-            result.append(proof(block, label))
-        else:
-            result.append(block)
-    return result, dependencies
-
-
 def render_document(project, path, assets):
     document = project.documents[path]
-    blocks, dependencies = prepare_blocks(project, path, document["blocks"])
+    blocks = []
+    for block in document["blocks"]:
+        if statement_kind(block):
+            attr, body = block["c"]
+            block = {**block, "c": [attr, without_generated_statement_title(body)]}
+        blocks.append(block)
     targets = {label: {"key": target.key} for (owner, label), target in project.targets.items() if owner == path}
     statements = {label: target.kind for label, target in project.statements.items() if target.document == path}
     links, asset_urls = {}, {}
@@ -350,7 +305,7 @@ def render_document(project, path, assets):
     )
     if result.returncode:
         raise ConversionError(f"{path}: {result.stderr.strip()}")
-    return result.stdout.rstrip(), dependencies
+    return result.stdout.rstrip()
 
 
 def main():
@@ -380,7 +335,7 @@ def main():
 
         name, doc = next(iter(documents.items()))
         project = Project(documents)
-        print(render_document(project, name, set(args.asset))[0])
+        print(render_document(project, name, set(args.asset)))
     except (ConversionError, OSError, KeyError, TypeError, IndexError, ValueError) as error:
         parser.exit(1, f"convert: {error}\n")
 

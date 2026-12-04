@@ -3,7 +3,6 @@
 
 import argparse
 from fcntl import LOCK_EX, LOCK_SH, flock
-from graphlib import CycleError, TopologicalSorter
 from hashlib import file_digest, sha256
 import json
 import os
@@ -203,11 +202,10 @@ def write_modules(archive, work, output, source_url):
     qualified = {path: lean_module_ref(prefix, name) for path, name in names.items()}
     index_imports = []
     index_parts = []
-    proof_imports = {}
     used_filenames = set()
     for path, doc in documents.items():
         module = names[path]
-        body, proof_imports[path] = render_document(project, path, asset_names)
+        body = render_document(project, path, asset_names)
         title = document_title(doc, path)
         tag = lean_string(document_tag(path))
         filename = title.replace(" ", "-")
@@ -225,9 +223,8 @@ def write_modules(archive, work, output, source_url):
                 filename = ENCODED_TAG_PREFIX + "sha256-" + digest
             file_metadata = f"\nfile := {lean_string(filename)}"
         used_filenames.add(filename.lower())
-        imports = "".join(f"import {qualified[p]}\n" for p in sorted(proof_imports[path]))
         source = (
-            f"import TinyTauBlueprint.Markup\n{imports}\n"
+            "import TinyTauBlueprint.Markup\n\n"
             "open Verso.Genre Verso.Genre.Manual Informal TinyTauBlueprint\n\n"
             f"#doc (Manual) {lean_string(title)} =>\n%%%\ntag := {tag}{file_metadata}\n%%%\n\n{body}\n"
         )
@@ -238,11 +235,6 @@ def write_modules(archive, work, output, source_url):
             ai = lean_module_ref(prefix, f"{module}-ai")
             index_imports.append(f"import {ai}")
             index_parts.append(f"{{include 0 {ai}}}")
-    try:
-        TopologicalSorter(proof_imports).prepare()
-    except CycleError as error:
-        cycle = " -> ".join(error.args[1])
-        raise ConversionError(f"cyclic proof imports across AST documents: {cycle}") from error
     imports = "\n".join(index_imports)
     parts = "\n\n".join(index_parts)
     (output / BUNDLE_MODULE).write_text(

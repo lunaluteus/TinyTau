@@ -182,11 +182,8 @@ function Pandoc(doc)
     end,
     Div = function(block)
       local statement = context.statements[block.identifier]
-      local proof = block.attributes["data-proves"]
       if statement then
         return directive(statement .. " " .. quote(block.identifier), djot(block.content))
-      elseif proof and has(block, "proof") then
-        return directive("proof " .. quote(proof), djot(block.content))
       end
       return directive("div " .. attrs(block), djot(block.content))
     end,
