@@ -1,6 +1,6 @@
 # From Quarto to a Verso Blueprint
 
-TinyTau turns published chapters into a Lean Blueprint. The author’s text and its order come first. Each example shows the author’s Quarto source, the document structure Quarto exports (in Pandoc native notation), and the Verso source TinyTau generates.
+TinyTau turns published chapters into a Lean Blueprint. The author’s text and its order come first. Each example shows the original Quarto, the native output of `quarto render <chapter>.qmd --to native` (Quarto 1.11.9), and the Verso that TinyTau generates from the published bundle.
 
 ## A definition
 
@@ -77,7 +77,7 @@ Plain [Image ("", [], [("width", "60%"),
 ![Two black points connected by a horizontal line.](/assets/points.svg)
 ```
 
-“Two points” is the author's caption. The locked export omits that caption and the figure ID. It retains the alternative text and width; the converter emits the alternative text and drops the width.
+Quarto’s native renderer warns that it emits a placeholder for `FloatRefTarget`. “Two points” is the author's caption. The locked export omits that caption and the figure ID. It retains the alternative text and width; the converter emits the alternative text and drops the width.
 
 ## Figure and table references
 
