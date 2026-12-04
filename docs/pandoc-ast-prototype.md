@@ -1,6 +1,6 @@
 # From Quarto to a Verso Blueprint
 
-TinyTau turns published chapters into a Lean Blueprint. The author’s text and its order come first. Each example shows the author’s Quarto source, the published chapter as printed by `pandoc -f json -t native`, and the generated Verso source.
+TinyTau turns published chapters into a Lean Blueprint. The author’s text and its order come first. Each example shows the author’s Quarto source, the document structure Quarto exports (in Pandoc native notation), and the Verso source TinyTau generates.
 
 ## A definition
 
