@@ -26,7 +26,7 @@ This follows from the recursive definition of addition.
 Two is the successor of one.
 :::
 
-::: {.proof data-proves="prp-two"}
+::: {.proof}
 Evaluate the successor of one.
 :::
 
