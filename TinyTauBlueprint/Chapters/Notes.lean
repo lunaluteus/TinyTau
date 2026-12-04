@@ -20,20 +20,20 @@ Zero is the smallest natural number.
 {span "" "[[\"class\",\"theorem-title\"]]"}[*Lemma 1 (Right identity with _zero_)*] For every natural number $`n`, $`n + 0 = n`.
 :::
 
-::::theorem "thm-successor"
+:::theorem "thm-successor"
 For every natural number $`n`, $`n + 1` is its successor.
-
-:::div "" "[[\"class\",\"proof\"]]"
-{span "" "[[\"class\",\"proof-title\"]]"}[_Proof_.] This follows from the recursive definition of addition.
 :::
-::::
+
+:::proof "thm-successor"
+This follows from the recursive definition of addition.
+:::
 
 :::proposition "prp-two"
 Two is the successor of one.
 :::
 
-:::div "" "[[\"class\",\"proof\"]]"
-{span "" "[[\"class\",\"proof-title\"]]"}[_Proof_.] Evaluate the successor of one.
+:::proof "prp-two"
+Evaluate the successor of one.
 :::
 
 :::corollary "cor-one"
@@ -60,4 +60,4 @@ One is the successor of zero.
 :::
 ::::
 
-See {span "" "[]"}[Figure 1] and {span "" "[]"}[Table 1].
+See Figure 1 and Table 1.

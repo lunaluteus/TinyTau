@@ -55,14 +55,86 @@ local function table_body(tbl, columns)
   return directive(#tbl.head.rows == 1 and "table +header" or "table", table.concat(rows, "\n")).text, row_alignments
 end
 
+local statements = {def = "definition", lem = "lemma_", prp = "proposition", thm = "theorem", cor = "corollary"}
+local function prefix(label)
+  return label:match("^([a-z]+)[:-].+")
+end
+
+local function statement_kind(block)
+  local kind = statements[prefix(block.identifier)]
+  if kind then return kind end
+  for _, name in ipairs({"definition", "lemma", "proposition", "corollary", "theorem"}) do
+    if has(block, name) then return name == "lemma" and "lemma_" or name end
+  end
+end
+
+local function is_proof(block)
+  return block.t == "Div" and has(block, "proof") and not has(block, "remark") and not has(block, "solution")
+end
+
+local function document_tag(path, label)
+  if path:match("^[%w_%-]+%.json$") and not path:find("___", 1, true)
+      and not path:match("^pandoc%-utf8%-") and label:match("^[%w_%-]*$") then
+    return path .. "#" .. label
+  end
+  local function hex(s) return (s:gsub(".", function(c) return ("%02x"):format(c:byte()) end)) end
+  return "pandoc-utf8-" .. hex(path) .. (label == "" and "" or "-" .. hex(label))
+end
+
+local function unescape(s)
+  return (s:gsub("%%(%x%x)", function(h) return string.char(tonumber(h, 16)) end))
+end
+
 function Pandoc(doc)
   assert(FORMAT == "djot", "Use this filter with --to=djot")
-  local context = pandoc.json.decode(pandoc.utils.stringify(doc.meta["tinytau-context"]))
-  doc.meta["tinytau-context"] = nil
+  local document = assert(PANDOC_STATE.input_files[1], "expected a chapter JSON file")
   local quote = pandoc.json.encode
+  local title = doc.meta.title and pandoc.utils.stringify(doc.meta.title)
+      or pandoc.path.split_extension(pandoc.path.filename(document))
+  doc.meta["chapter-info"] = pandoc.MetaInlines({pandoc.RawInline("djot", quote({title, document_tag(document, "")}))})
   local function tag(element)
-    local target = context.targets[element.identifier]
-    return target and target.key or ""
+    return element.identifier ~= "" and document_tag(document, element.identifier) or ""
+  end
+  -- Resolve bundle-relative paths lexically, including references to other chapters.
+  local function resolve(path)
+    local parts = {}
+    local joined = path:sub(1, 1) == "/" and path or pandoc.path.directory(document) .. "/" .. path
+    for part in joined:gmatch("[^/]+") do
+      if part == ".." then
+        assert(#parts > 0, document .. ": path escapes bundle: " .. path)
+        table.remove(parts)
+      elseif part ~= "." then parts[#parts + 1] = part end
+    end
+    return table.concat(parts, "/")
+  end
+  local function local_url(url)
+    return not url:match("^[%a][%w.+%-]*:") and url:sub(1, 2) ~= "//"
+  end
+  local function asset_url(url)
+    if not local_url(url) then return url end
+    local path, suffix = url:match("^([^?#]*)(.*)$")
+    if path == "" then return url end
+    return "/" .. resolve(path) .. suffix
+  end
+  local function reference(url)
+    if not local_url(url) or url:find("?", 1, true) then return end
+    local path, label = url:match("^([^#]*)#?(.*)$")
+    local dest = document
+    if path ~= "" then
+      dest = resolve(unescape(path))
+      if path:sub(-1) == "/" then dest = pandoc.path.join({dest, "index.json"}) end
+      local stem, ext = pandoc.path.split_extension(dest)
+      if ext == "" or ext == ".html" or ext == ".htm" then
+        if not pandoc.path.exists(stem .. ".json") then return end
+      elseif not ({[".qmd"]=true, [".md"]=true, [".markdown"]=true, [".tex"]=true, [".json"]=true})[ext] then
+        return
+      end
+      dest = stem .. ".json"
+    end
+    label = unescape(label)
+    local kind = prefix(label)
+    if statements[kind] then return {kind = "statement", key = label} end
+    return {kind = (label == "" or kind == "sec") and "section" or "anchor", key = document_tag(dest, label)}
   end
   local function attrs(element, omit)
     local values = {}
@@ -70,6 +142,7 @@ function Pandoc(doc)
     local classes = element.classes:filter(function(class) return class ~= "quarto-xref" end)
     if #classes > 0 then values[#values + 1] = {"class", table.concat(classes, " ")} end
     for name, value in pairs(element.attributes) do
+      assert(not name:lower():match("^on"), document .. ": unsupported event handler attribute")
       if name ~= omit then values[#values + 1] = {name, value} end
     end
     table.sort(values, function(a, b) return a[1] < b[1] end)
@@ -92,6 +165,38 @@ function Pandoc(doc)
   end
 
   local notes = {}
+  -- Pandoc's LaTeX reader places a theorem's \\label in a leading empty Span.
+  doc.blocks = doc.blocks:walk({RawBlock = function(block)
+    assert(block.format == "html" and block.text:match("^%s*<!%-%-.-%-%->%s*$"), document .. ": unsupported raw block")
+  end, Div = function(block)
+    local para = block.content[1]
+    if not para or (para.t ~= "Para" and para.t ~= "Plain") then return end
+    local first = para.content[1]
+    if not first then return end
+    if block.identifier == "" and first.t == "Span" and #first.content == 0
+        and first.attributes.label == first.identifier and statements[prefix(first.identifier)] then
+      local kind = statements[prefix(first.identifier)]
+      if has(block, kind == "lemma_" and "lemma" or kind) or has(block, "theorem") then
+        block.identifier = first.identifier
+        para.content:remove(1)
+        block.content[1] = para
+        return block
+      end
+    end
+    -- Blueprint supplies these headings. Preserve Quarto spans with an authored title.
+    if first.t == "Span" then
+      local title = pandoc.utils.stringify(first):match("^%s*(.-)%s*$")
+      local name, number = title:match("^(%a+) ([%d.]+)$")
+      local generated = ({Definition=true, Lemma=true, Theorem=true, Proposition=true, Corollary=true})[name]
+      if (statements[prefix(block.identifier)] and has(first, "theorem-title") and generated and number)
+          or (is_proof(block) and has(first, "proof-title") and (title == "Proof" or title == "Proof.")) then
+        para.content:remove(1)
+        if para.content[1] and para.content[1].t == "Space" then para.content:remove(1) end
+        if #para.content == 0 then block.content:remove(1) else block.content[1] = para end
+        return block
+      end
+    end
+  end})
   -- Apply inline conversions before any enclosing block is written to Djot.
   doc.blocks = doc.blocks:walk({
     Note = function(note)
@@ -99,8 +204,15 @@ function Pandoc(doc)
       return pandoc.RawInline("djot", ("[^%d]"):format(#notes))
     end,
     Link = function(link)
-      link.target = context.assets[link.target] or link.target
-      local target = context.links[link.target]
+      local fragment = link.target:match("^#(.+)")
+      if fragment and has(link, "quarto-xref") and (prefix(fragment) == "fig" or prefix(fragment) == "tbl") then
+        return link.content
+      end
+      local target = reference(link.target)
+      if not target and local_url(link.target) then
+        local file = link.target:match("^([^?#]+)")
+        if file and pandoc.path.exists(resolve(unescape(file))) then link.target = asset_url(link.target) end
+      end
       local shown = inline(link.content)
       local ref
       if not target then
@@ -109,7 +221,8 @@ function Pandoc(doc)
         end
         ref = pandoc.RawInline("djot", inline({pandoc.Link(link.content, link.target)}))
       elseif target.kind == "statement" then
-        ref = role("bpref " .. quote(target.key), has(link, "quarto-xref") and "" or shown)
+        local auto = has(link, "quarto-xref") or link.attributes["reference-type"] == "ref"
+        ref = role("bpref " .. quote(target.key), auto and "" or shown)
       else
         if target.kind == "section" and has(link, "quarto-xref") then
           local prefix, number, suffix = shown:match("^(%D*)(%d[%d.]*)(%D*)$")
@@ -142,9 +255,18 @@ function Pandoc(doc)
     Underline = inline_format,
     SmallCaps = inline_format,
     LineBreak = function() return role("hardBreak", "") end,
-    RawInline = function() return role("astInlineComment", "") end,
+    RawInline = function(raw)
+      assert(raw.format == "html" and raw.text:match("^%s*<!%-%-.-%-%->%s*$"), document .. ": unsupported raw inline")
+      return role("astInlineComment", "")
+    end,
     Image = function(image)
-      local url = context.assets[image.src] or image.src
+      if local_url(image.src) then
+        local file = image.src:match("^([^?#]+)")
+        assert(file and pandoc.path.exists(resolve(unescape(file))), document .. ": missing image " .. image.src)
+      else
+        assert(image.src:match("^https?://") or image.src:match("^//"), document .. ": unsupported image URL " .. image.src)
+      end
+      local url = asset_url(image.src)
       local alt = image.attributes.alt or pandoc.utils.stringify(image.caption)
       return role("astImage " .. quote(url) .. " " .. quote(alt) .. " " .. quote(image.title)
         .. " " .. attrs(image, "alt"), "")
@@ -176,16 +298,11 @@ function Pandoc(doc)
       blocks[i] = pandoc.RawBlock("djot", text)
     end
   end
-  blocks = blocks:walk({
+  local previous_statement
+  local renderer = {traverse = "topdown"}
+  local handlers = {
     Header = function(heading)
       return pandoc.Para({span(heading, inline({pandoc.Strong(heading_content(heading))}))})
-    end,
-    Div = function(block)
-      local statement = context.statements[block.identifier]
-      if statement then
-        return directive(statement .. " " .. quote(block.identifier), djot(block.content))
-      end
-      return directive("div " .. attrs(block), djot(block.content))
     end,
     CodeBlock = function(block)
       if attributed(block) then
@@ -233,7 +350,37 @@ function Pandoc(doc)
       if block.format == "html" then return directive("astComment", "") end
     end,
     HorizontalRule = function() return directive("horizontalRule", "") end,
-  })
+  }
+  for kind, render in pairs(handlers) do
+    renderer[kind] = function(block)
+      local children = block:walk(renderer)
+      return render(children) or children, false
+    end
+  end
+  renderer.Div = function(block)
+    local statement = statement_kind(block)
+    if statement then
+      assert(block.identifier ~= "", document .. ": unlabeled " .. statement .. " environment")
+      previous_statement = block.identifier
+      -- Blueprint elaborates a proof after its statement has been declared.
+      local body, proofs = pandoc.Blocks{}, pandoc.Blocks{}
+      for _, child in ipairs(block.content) do
+        local rendered = pandoc.Blocks{child}:walk(renderer)
+        local destination = is_proof(child) and proofs or body
+        destination:extend(rendered)
+      end
+      local result = pandoc.Blocks{directive(statement .. " " .. quote(block.identifier), djot(body))}
+      result:extend(proofs)
+      return result, false
+    end
+    if is_proof(block) then
+      assert(previous_statement, document .. ": proof has no preceding theorem-like environment")
+      local label = previous_statement
+      return directive("proof " .. quote(label), djot(block.content:walk(renderer))), false
+    end
+    return directive("div " .. attrs(block), djot(block.content:walk(renderer))), false
+  end
+  blocks = blocks:walk(renderer)
   if #notes > 0 then
     -- Let one Djot writer number and format all definitions together.
     -- Verso footnotes contain inlines. Keep each paragraph in the note with line breaks.

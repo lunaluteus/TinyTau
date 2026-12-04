@@ -9,16 +9,31 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
-import sys
+import shutil
 import tarfile
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / ".converter"))
-from convert import (
-    ConversionError, ENCODED_TAG_PREFIX, Project, document_tag, document_title, lean_string,
-    read_document, read_json, render_document,
-)
+FILTER = ROOT / ".converter/verso.lua"
+TEMPLATE = ROOT / ".converter/chapter.djot"
+ENCODED_TAG_PREFIX = "pandoc-utf8-"
+
+
+class ConversionError(ValueError):
+    pass
+
+
+def read_json(path):
+    def unique_fields(pairs):
+        values = {}
+        for key, value in pairs:
+            if key in values:
+                raise ConversionError(f"{path}: duplicate JSON field {key!r}")
+            values[key] = value
+        return values
+
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
+
 
 LOCK = ROOT / ".tinytau/sync.json"
 CONFIG = ROOT / ".tinytau/config.json"
@@ -40,7 +55,7 @@ def gh(*args):
 
 
 def upstream():
-    config = read_json(CONFIG, format_name="TinyTau configuration")["upstream"]
+    config = read_json(CONFIG)["upstream"]
     repo = config["repository"]
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
         raise ConversionError("invalid upstream GitHub repository")
@@ -139,7 +154,7 @@ def manifest_paths(manifest, field):
 def load_bundle(archive, work):
     payload = unzip(archive, work)
     package_manifest = work / "manifest.json"
-    manifest = read_json(package_manifest, source=package_manifest.name)
+    manifest = read_json(package_manifest)
     if not isinstance(manifest, dict):
         raise ConversionError("manifest.json: expected a JSON object")
     version = manifest.get("version")
@@ -162,8 +177,7 @@ def load_bundle(archive, work):
         raise ConversionError("unsupported packaged asset type")
     if any(p.parts[0] == "-verso-data" for p in assets):
         raise ConversionError("packaged assets cannot use Verso's -verso-data directory")
-    documents = {str(p): read_document(work / p) for p in docs}
-    return documents, assets
+    return [str(path) for path in docs], assets
 
 
 def module_names(documents):
@@ -196,18 +210,22 @@ def write_modules(archive, work, output, source_url):
     documents, assets = load_bundle(archive, work)
     names = module_names(documents)
     output.mkdir()
-    project = Project(documents)
-    asset_names = {str(p) for p in assets}
+    pandoc = ["pandoc"] if shutil.which("pandoc") else ["quarto", "pandoc"]
     prefix = "TinyTauBlueprint.Chapters"
     qualified = {path: lean_module_ref(prefix, name) for path, name in names.items()}
     index_imports = []
     index_parts = []
     used_filenames = set()
-    for path, doc in documents.items():
+    for path in documents:
         module = names[path]
-        body = render_document(project, path, asset_names)
-        title = document_title(doc, path)
-        tag = lean_string(document_tag(path))
+        rendered = subprocess.run(
+            [*pandoc, "--from=json", "--to=djot", "--wrap=none", "--lua-filter", str(FILTER),
+             "--template", str(TEMPLATE), "--", path],
+            cwd=work, check=True, text=True, stdout=subprocess.PIPE,
+        ).stdout
+        header, body = rendered.split("\n", 1)
+        title, tag = json.loads(header)
+        body = body.rstrip()
         filename = title.replace(" ", "-")
         filename_key = filename.lower()
         file_metadata = ""
@@ -217,16 +235,16 @@ def write_modules(archive, work, output, source_url):
             or filename_key.startswith(ENCODED_TAG_PREFIX)
             or filename_key in used_filenames
         ):
-            filename = document_tag(path, encode=True)
+            filename = ENCODED_TAG_PREFIX + path.encode("utf-8").hex()
             if len(filename) > MAX_FILENAME_BYTES:
                 digest = sha256(path.encode("utf-8")).hexdigest()
                 filename = ENCODED_TAG_PREFIX + "sha256-" + digest
-            file_metadata = f"\nfile := {lean_string(filename)}"
+            file_metadata = f"\nfile := {json.dumps(filename, ensure_ascii=False)}"
         used_filenames.add(filename.lower())
         source = (
             "import TinyTauBlueprint.Markup\n\n"
             "open Verso.Genre Verso.Genre.Manual Informal TinyTauBlueprint\n\n"
-            f"#doc (Manual) {lean_string(title)} =>\n%%%\ntag := {tag}{file_metadata}\n%%%\n\n{body}\n"
+            f"#doc (Manual) {json.dumps(title, ensure_ascii=False)} =>\n%%%\ntag := {json.dumps(tag, ensure_ascii=False)}{file_metadata}\n%%%\n\n{body}\n"
         )
         (output / f"{module}.lean").write_text(source, encoding="utf-8")
         index_imports.append(f"import {qualified[path]}")

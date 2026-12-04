@@ -32,6 +32,6 @@ python3 -m http.server --bind 127.0.0.1 --directory _out/html-multi 8000
 
 After syncing a revision that removes or renames a chapter or asset, build into a fresh output directory and serve its `html-multi` subdirectory. Verso keeps files from previous builds in a reused directory.
 
-The standalone converter lives in [`.converter/`](.converter/). The [prototype specification](docs/pandoc-ast-prototype.md) documents the bundle format, upstream configuration, sync command, and conversion rules.
+Pandoc converts each chapter with the [Verso Lua filter](.converter/verso.lua). The [prototype specification](docs/pandoc-ast-prototype.md) documents the bundle format, upstream configuration, sync command, and conversion rules.
 
 The [roadmap branch](https://github.com/lunaluteus/TinyTau/tree/roadmap) builds the demo bundle from Quarto. To try this with your own documents, follow [initialization](.tinytau/prompt/init.md). The [worker workflow](.tinytau/prompt/worker.md) covers syncing and formalizing.

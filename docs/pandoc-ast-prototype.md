@@ -18,21 +18,21 @@ The archive contains `manifest.json` and the regular files listed in it. Every a
 }
 ```
 
-The [example publisher](../README.md#verify-and-build-locally) uses Quarto. Its workflow renders two documents and publishes a real Release. The sample uses Quarto’s native JSON export. Authors can use their existing project configuration. TinyTau uses the structure and text present in the export. Quarto 1.11.9 can omit a numbered figure or table’s label and caption. When a Quarto reference points to such a missing local anchor, TinyTau keeps its displayed text.
+The [example publisher](../README.md#verify-and-build-locally) uses Quarto. Its workflow renders two documents and publishes a real Release. The sample uses Quarto’s native JSON export. Authors can use their existing project configuration. TinyTau uses the structure and text present in the export. Quarto 1.11.9 can omit a numbered figure or table’s label and caption. Local automatic Quarto figure and table references keep their displayed text.
 
 ## Independent converter
 
-Pandoc's Djot writer renders ordinary document content. The [Lua filter](../.converter/verso.lua) adapts heading tags, attributed spans and blocks, figures, rectangular tables, and Blueprint statements and references. The [Python entry point](../.converter/convert.py) indexes the bundle's labels and links before calling Pandoc. Ordinary prose, lists, math and footnote bodies go through Pandoc's writer. Footnote labels are unique within each chapter, including in headings and nested blocks. Footnote bodies use Verso’s inline format, with line breaks between paragraphs. Rectangular tables retain captions, column widths and alignment, including a cell's explicit alignment. Verso numbers top-level headings. A heading inside a block remains in that block and keeps its reference target. Inline code and code blocks retain their attributes and reference targets. Subscripts, superscripts, strikethrough, underlining, small caps and hard line breaks use Verso roles.
+Pandoc's Djot writer renders ordinary document content. The [Lua filter](../.converter/verso.lua) adapts heading tags, attributed spans and blocks, figures, rectangular tables, and Blueprint statements and references. Each invocation reads one chapter. Ordinary prose, lists, math and footnote bodies go through Pandoc's writer. Footnote labels are unique within each chapter, including in headings and nested blocks. Footnote bodies use Verso’s inline format, with line breaks between paragraphs. Rectangular tables retain captions, column widths and alignment, including a cell's explicit alignment. Verso numbers top-level headings. A heading inside a block remains in that block and keeps its reference target. Inline code and code blocks retain their attributes and reference targets. Subscripts, superscripts, strikethrough, underlining, small caps and hard line breaks use Verso roles.
 
 Run from the bundle root with Pandoc 3.10:
 
 ```sh
-python3 .converter/convert.py reading.json --reference notes.json --asset assets/points.svg
+pandoc --from=json --to=djot --wrap=none --lua-filter=/path/to/TinyTau/.converter/verso.lua reading.json
 ```
 
-Use the converter's path from your checkout if it lives outside the bundle. Repeat `--reference` and `--asset` for additional documents and assets.
+The filter recognizes `def`, `lem`, `prp`, `thm`, and `cor` with either a dash or a colon. A reference to `thm:identity` becomes a Blueprint reference to that exact label. A `sec` reference becomes a Verso section reference. The book build resolves these references. For a native LaTeX theorem, Pandoc can put its label in a leading empty span inside the statement.
 
-A Div with an ID and a supported statement class (`definition`, `lemma`, `proposition`, `theorem` or `corollary`) becomes a Blueprint statement. The ID is its label. A proof paragraph or `proof` Div keeps its text and position, including when nested inside a statement. Cross-chapter references use the bundle index to choose Verso's section reference or Blueprint's statement reference.
+Within each chapter, a proof belongs to the most recent theorem-like environment. A proof inside a statement is emitted after the statement so Blueprint can attach it. A proof before the first statement stops conversion with a chapter-specific error. Remarks and solutions retain their own class.
 
 ## Sync and CI
 
