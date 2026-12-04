@@ -1,6 +1,6 @@
 # From Quarto to a Verso Blueprint
 
-TinyTau turns published chapters into a Lean Blueprint. The author’s text and its order come first. These examples pair lines from the original Quarto documents with the Verso source generated for the same release.
+TinyTau turns published chapters into a Lean Blueprint. The author’s text and its order come first. Each example shows the author’s Quarto source, the published chapter as printed by `pandoc -f json -t native`, and the generated Verso source.
 
 ## A definition
 
@@ -12,7 +12,32 @@ Zero is the smallest natural number.
 :::
 ```
 
-Verso receives a definition with the same label and sentence.
+**Pandoc native**
+
+```haskell
+Div
+    ( "def-zero" , [ "theorem" , "definition" ] , [] )
+    [ Para
+        [ Span
+            ( "" , [ "theorem-title" ] , [] )
+            [ Strong [ Str "Definition" , Space , Str "1" ] ]
+        , Space
+        , Str "Zero"
+        , Space
+        , Str "is"
+        , Space
+        , Str "the"
+        , Space
+        , Str "smallest"
+        , Space
+        , Str "natural"
+        , Space
+        , Str "number."
+        ]
+    ]
+```
+
+**Verso**
 
 ```lean
 :::definition "def-zero"
@@ -30,6 +55,12 @@ Quarto:
 # Addition {#sec-addition}
 ```
 
+**Pandoc native**
+
+```haskell
+Header 1 ( "sec-addition" , [] , [] ) [ Str "Addition" ]
+```
+
 Verso:
 
 ```lean
@@ -43,6 +74,22 @@ tag := "notes.json#sec-addition"
 
 Quarto: `[the right identity lemma](notes.qmd#lem-zero)`
 
+**Pandoc native**
+
+```haskell
+Link
+        ( "" , [] , [] )
+        [ Str "the"
+        , Space
+        , Str "right"
+        , Space
+        , Str "identity"
+        , Space
+        , Str "lemma"
+        ]
+        ( "notes.qmd#lem-zero" , "" )
+```
+
 Verso: `{bpref "lem-zero"}[the right identity lemma]`
 
 ## An image and its references
@@ -53,6 +100,25 @@ Quarto:
 
 ```markdown
 ![Two points](assets/points.svg){#fig-points width=60% fig-alt="Two black points connected by a horizontal line."}
+```
+
+**Pandoc native**
+
+```haskell
+Plain
+    [ Image
+        ( ""
+        , []
+        , [ ( "width" , "60%" )
+          , ( "fig-alt"
+            , "Two black points connected by a horizontal line."
+            )
+          , ( "alt" , "Two black points connected by a horizontal line." )
+          ]
+        )
+        []
+        ( "assets/points.svg" , "" )
+    ]
 ```
 
 Verso:
@@ -69,6 +135,27 @@ Quarto:
 
 ```markdown
 See @fig-points and @tbl-points.
+```
+
+**Pandoc native**
+
+```haskell
+Para
+    [ Str "See"
+    , Space
+    , Link
+        ( "" , [ "quarto-xref" ] , [] )
+        [ Str "Figure" , Str "\160" , Str "1" ]
+        ( "#fig-points" , "" )
+    , Space
+    , Str "and"
+    , Space
+    , Link
+        ( "" , [ "quarto-xref" ] , [] )
+        [ Str "Table" , Str "\160" , Str "1" ]
+        ( "#tbl-points" , "" )
+    , Str "."
+    ]
 ```
 
 Verso:
