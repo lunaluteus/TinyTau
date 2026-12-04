@@ -9,15 +9,27 @@ abbrev Attributes := Array (String × String)
 
 structure ContainerArgs where
   key : String
-  rawAttributes : String
+  attrs : Attributes
+
+private meta def legacyAttributes {m} [Monad m] [MonadError m] : ArgParse.ValDesc m Attributes where
+  description := "encoded attributes"
+  signature := .String
+  get v := do
+    let source ← ArgParse.ValDesc.string.get v
+    match Json.parse source >>= fromJson? with
+    | .ok attrs => pure attrs
+    | .error e => throwError "Invalid Pandoc attributes: {e}"
 
 meta instance {m} [Monad m] [MonadError m] : FromArgs ContainerArgs m where
-  fromArgs := ContainerArgs.mk <$> .positional `key .string <*> .positional `attributes .string
-
-private meta def parseAttributes (source : String) : DocElabM Attributes :=
-  match Json.parse source >>= fromJson? with
-  | .ok result => pure result
-  | .error error => throwError "Invalid Pandoc attributes: {error}"
+  fromArgs :=
+    (ContainerArgs.mk <$> .positional `key .string <*> .positional `attributes legacyAttributes) <|>
+    (make <$> .many (.positional `cssClass .ident) <*> (.positional `key .string <|> pure "")
+      <*> .many (.anyNamed `attribute .string))
+  where
+    make classes key attrs :=
+      let names := classes.map fun (c : Ident) => c.getId.toString (escape := false)
+      let attrs := attrs.toArray.map fun (k, v) => (k.getId.toString (escape := false), v)
+      ⟨key, if names.isEmpty then attrs else attrs.push ("class", String.intercalate " " names)⟩
 
 private def withId (attributes : Attributes) (generatedId : Option String) : Attributes :=
   match generatedId with
@@ -371,9 +383,8 @@ meta def astTableFormat : DirectiveExpanderOf TableFormatArgs
 
 private meta def elabPandocContainer (tag : String) : DirectiveExpanderOf ContainerArgs
   | cfg, contents => do
-    let attrs ← parseAttributes cfg.rawAttributes
     let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other (Block.pandocContainer $(quote tag) $(quote cfg.key) $(quote attrs)) #[$blocks,*])
+    ``(Verso.Doc.Block.other (Block.pandocContainer $(quote tag) $(quote cfg.key) $(quote cfg.attrs)) #[$blocks,*])
 
 @[directive]
 meta def div : DirectiveExpanderOf ContainerArgs := elabPandocContainer "div"
@@ -390,9 +401,8 @@ meta def astFigureCaption : DirectiveExpanderOf Unit
 @[role]
 meta def span : RoleExpanderOf ContainerArgs
   | cfg, contents => do
-    let attrs ← parseAttributes cfg.rawAttributes
     let inlines ← contents.mapM elabInline
-    ``(Verso.Doc.Inline.other (Inline.pandocSpan $(quote cfg.key) $(quote attrs)) #[$inlines,*])
+    ``(Verso.Doc.Inline.other (Inline.pandocSpan $(quote cfg.key) $(quote cfg.attrs)) #[$inlines,*])
 
 structure ImageArgs where
   src : String
@@ -407,8 +417,7 @@ meta instance {m} [Monad m] [MonadError m] : FromArgs ImageArgs m where
 @[role]
 meta def astImage : RoleExpanderOf ImageArgs
   | cfg, _ => do
-    let attrs ← parseAttributes cfg.container.rawAttributes
     ``(Verso.Doc.Inline.other
-      (Inline.pandocImage $(quote cfg.src) $(quote cfg.alt) $(quote cfg.title) $(quote cfg.container.key) $(quote attrs)) #[])
+      (Inline.pandocImage $(quote cfg.src) $(quote cfg.alt) $(quote cfg.title) $(quote cfg.container.key) $(quote cfg.container.attrs)) #[])
 
 end TinyTauBlueprint

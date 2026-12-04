@@ -136,17 +136,27 @@ function Pandoc(doc)
     if statements[kind] then return {kind = "statement", key = label} end
     return {kind = (label == "" or kind == "sec") and "section" or "anchor", key = document_tag(dest, label)}
   end
+  local function ident(name)
+    if name:match("^[%a_][%w_]*$") then return name end
+    assert(not name:find("»", 1, true), document .. ": cannot quote Verso identifier " .. name)
+    return "«" .. name .. "»"
+  end
   local function attrs(element, omit)
-    local values = {}
-    if element.identifier ~= "" then values[#values + 1] = {"id", element.identifier} end
-    local classes = element.classes:filter(function(class) return class ~= "quarto-xref" end)
-    if #classes > 0 then values[#values + 1] = {"class", table.concat(classes, " ")} end
+    local args, named = {}, {}
+    for _, class in ipairs(element.classes) do
+      if class ~= "quarto-xref" then args[#args + 1] = ident(class) end
+    end
+    if element.identifier ~= "" then
+      args[#args + 1] = quote(tag(element))
+      named[#named + 1] = "(id := " .. quote(element.identifier) .. ")"
+    end
     for name, value in pairs(element.attributes) do
       assert(not name:lower():match("^on"), document .. ": unsupported event handler attribute")
-      if name ~= omit then values[#values + 1] = {name, value} end
+      if name ~= omit then named[#named + 1] = "(" .. ident(name) .. " := " .. quote(value) .. ")" end
     end
-    table.sort(values, function(a, b) return a[1] < b[1] end)
-    return quote(tag(element)) .. " " .. quote(#values > 0 and quote(values) or "[]")
+    table.sort(named)
+    for _, arg in ipairs(named) do args[#args + 1] = arg end
+    return #args > 0 and " " .. table.concat(args, " ") or ""
   end
   local function role(name, content)
     return pandoc.RawInline("djot", "{" .. name .. "}[" .. content .. "]")
@@ -155,7 +165,7 @@ function Pandoc(doc)
     local plain = pandoc.utils.stringify(element.content)
     local leading = plain:match("^([ \t]+)") or ""
     local trailing = plain:match("([ \t]+)$") or ""
-    local item = role("span " .. attrs(element), content)
+    local item = role("span" .. attrs(element), content)
     item.text = leading .. item.text .. trailing
     return item
   end
@@ -246,7 +256,7 @@ function Pandoc(doc)
     end,
     Code = function(code)
       if attributed(code) then
-        return role("span " .. attrs(code), inline({pandoc.Code(code.text)}))
+        return role("span" .. attrs(code), inline({pandoc.Code(code.text)}))
       end
     end,
     Subscript = inline_format,
@@ -269,7 +279,7 @@ function Pandoc(doc)
       local url = asset_url(image.src)
       local alt = image.attributes.alt or pandoc.utils.stringify(image.caption)
       return role("astImage " .. quote(url) .. " " .. quote(alt) .. " " .. quote(image.title)
-        .. " " .. attrs(image, "alt"), "")
+        .. attrs(image, "alt"), "")
     end,
   })
 
@@ -306,7 +316,7 @@ function Pandoc(doc)
     end,
     CodeBlock = function(block)
       if attributed(block) then
-        return directive("div " .. attrs(block), djot({pandoc.CodeBlock(block.text)}))
+        return directive("div" .. attrs(block), djot({pandoc.CodeBlock(block.text)}))
       end
     end,
     Figure = function(figure)
@@ -314,7 +324,7 @@ function Pandoc(doc)
       if #figure.caption.long > 0 then
         text = text .. "\n\n" .. directive("astFigureCaption", djot(figure.caption.long)).text
       end
-      return directive("astFigure " .. attrs(figure), text)
+      return directive("astFigure" .. attrs(figure), text)
     end,
     Table = function(tbl)
       local columns, widths, total = {}, {}, 0
@@ -343,7 +353,7 @@ function Pandoc(doc)
         end
       end
       body = directive(format, (caption == "" and "" or caption .. "\n\n") .. body).text
-      if tbl.identifier ~= "" then return directive("div " .. attrs(tbl), body) end
+      if tbl.identifier ~= "" then return directive("div" .. attrs(tbl), body) end
       return pandoc.RawBlock("djot", body)
     end,
     RawBlock = function(block)
@@ -358,6 +368,7 @@ function Pandoc(doc)
     end
   end
   renderer.Div = function(block)
+    local command = "div" .. attrs(block)
     local statement = statement_kind(block)
     if statement then
       assert(block.identifier ~= "", document .. ": unlabeled " .. statement .. " environment")
@@ -375,10 +386,9 @@ function Pandoc(doc)
     end
     if is_proof(block) then
       assert(previous_statement, document .. ": proof has no preceding theorem-like environment")
-      local label = previous_statement
-      return directive("proof " .. quote(label), djot(block.content:walk(renderer))), false
+      command = "proof " .. quote(previous_statement)
     end
-    return directive("div " .. attrs(block), djot(block.content:walk(renderer))), false
+    return directive(command, djot(block.content:walk(renderer))), false
   end
   blocks = blocks:walk(renderer)
   if #notes > 0 then

@@ -17,7 +17,7 @@ Zero is the smallest natural number.
 :::
 
 :::lemma_ "lem-zero"
-{span "" "[[\"class\",\"theorem-title\"]]"}[*Lemma 1 (Right identity with _zero_)*] For every natural number $`n`, $`n + 0 = n`.
+{span «theorem-title»}[*Lemma 1 (Right identity with _zero_)*] For every natural number $`n`, $`n + 0 = n`.
 :::
 
 :::theorem "thm-successor"
@@ -40,14 +40,14 @@ Evaluate the successor of one.
 One is the successor of zero.
 :::
 
-:::div "notes.json#rem-reading" "[[\"class\",\"proof remark\"],[\"id\",\"rem-reading\"]]"
-{span "" "[[\"class\",\"proof-title\"]]"}[_Remark 1_.] See {bpref "lem-zero"}[] and {ref "notes.json#sec-addition"}[Section {astSectionNumber "notes.json#sec-addition"}[1]].
+:::div proof remark "notes.json#rem-reading" (id := "rem-reading")
+{span «proof-title»}[_Remark 1_.] See {bpref "lem-zero"}[] and {ref "notes.json#sec-addition"}[Section {astSectionNumber "notes.json#sec-addition"}[1]].
 :::
 
 - An _emphasized_ item.
 - A *strongly marked* item.
 
-{astImage "/assets/points.svg" "Two black points connected by a horizontal line." "" "" "[[\"fig-alt\",\"Two black points connected by a horizontal line.\"],[\"width\",\"60%\"]]"}[]
+{astImage "/assets/points.svg" "Two black points connected by a horizontal line." "" (width := "60%") («fig-alt» := "Two black points connected by a horizontal line.")}[]
 
 ::::astTableFormat "--"
 :::table +header
