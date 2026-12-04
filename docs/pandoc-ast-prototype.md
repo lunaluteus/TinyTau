@@ -18,7 +18,7 @@ The archive contains `manifest.json` and the regular files listed in it. Every a
 }
 ```
 
-The [example publisher](../README.md#verify-and-build-locally) uses Quarto. Its workflow renders two documents and publishes a real Release. In a book with custom Quarto features, the publisher's filters must preserve the relevant information in standard Pandoc nodes. For example, Quarto's default JSON output may omit a numbered figure or table's label and caption. The sample publisher registers JSON-specific Quarto renderers to preserve those labels and captions in standard `Figure` and `Table` nodes.
+The [example publisher](../README.md#verify-and-build-locally) uses Quarto. Its workflow renders two documents and publishes a real Release. The sample uses Quarto’s native JSON export. Authors can use their existing project configuration. TinyTau uses the structure and text present in the export. Quarto 1.11.9 can omit a numbered figure or table’s label and caption. When a Quarto reference points to such a missing local anchor, TinyTau keeps its displayed text.
 
 ## Independent converter
 

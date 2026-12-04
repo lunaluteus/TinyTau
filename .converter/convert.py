@@ -325,6 +325,14 @@ def render_document(project, path, assets):
             if parts.scheme not in {"http", "https"} and not parts.netloc:
                 raise ConversionError(f"{path}: missing packaged image {url!r}")
             continue
+        # Quarto's JSON writer can omit float anchors while retaining the
+        # formatted reference. Keep that text when there is no local target.
+        label = unquote(parts.fragment)
+        if (url.startswith("#") and label.startswith(("fig-", "tbl-"))
+                and "quarto-xref" in attr_for(node)[1] and (path, label) not in project.targets):
+            attr, content, _ = node["c"]
+            node.update(t="Span", c=[attr, content])
+            continue
         if target := project.resolve(path, url):
             links[url] = {
                 "key": target.label if target.kind in STATEMENTS.values() else target.key,
