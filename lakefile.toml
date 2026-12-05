@@ -34,6 +34,7 @@ revisionEndpoint = "https://cache.taucetiproject.org/revisions"
 
 [[lean_lib]]
 name = "ExampleLibrary"
+moreLeanArgs = ["-DwarningAsError=true"]
 
 [[lean_lib]]
 name = "Blueprint"

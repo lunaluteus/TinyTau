@@ -12,5 +12,5 @@ description: Defines requirements for Lean documentation and Blueprint declarati
 ## Connecting Declarations to the Blueprint
 
 - Attach Lean declarations to Blueprint statements using `@[blueprint "label"]` (where `"label"` matches the statement label in `Blueprint/`).
-- Only `import VersoBlueprint` is needed for `@[blueprint]`; do not import `Blueprint/*` or `PandocVerso` from `<ProjectName>/`.
+- Declarations **without** a `/-- ... -/` docstring only need `import VersoBlueprint` (no `Blueprint/*` import required). If a `@[blueprint "label"]` declaration carries a `/-- ... -/` docstring (e.g. a documented `def`), either import the declaring `Blueprint.<Topic>` module so `VersoBlueprint` knows `"label"` already has an informal statement, or omit the docstring on the attached declaration.
 - Rely on project-wide `verso.blueprint.autoDeps` to infer dependencies from compiled Lean terms; add explicit `uses := [...]` or `proofUses := [...]` only when an informal dependency is not yet reflected in Lean.
