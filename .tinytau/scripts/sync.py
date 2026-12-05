@@ -122,13 +122,45 @@ def safe_extract(tarball: Path, work: Path) -> None:
         tf.extractall(work, filter="data")
 
 
-def render_tarball(tarball: Path, writer: Path, out_dir: Path) -> list[str]:
+def resolve_writer(explicit: str | None, work: Path) -> Path:
+    if explicit:
+        p = Path(explicit)
+        if not p.is_file():
+            raise SyncError(f"writer not found: {p}")
+        return p
+    if DEFAULT_WRITER.is_file():
+        return DEFAULT_WRITER
+    manifest_path = ROOT / "lake-manifest.json"
+    if not manifest_path.is_file():
+        raise SyncError(f"writer not found at {DEFAULT_WRITER} and lake-manifest.json is missing")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    pkg = next((p for p in manifest.get("packages", []) if p.get("name") == "PandocVerso"), None)
+    if not pkg or not pkg.get("url") or not pkg.get("rev"):
+        raise SyncError("PandocVerso package entry not found in lake-manifest.json")
+    repo_dir = work / "pandoc-verso"
+    repo_dir.mkdir()
+    for cmd in (
+        ["git", "init", "-q"],
+        ["git", "fetch", "-q", "--depth", "1", pkg["url"], pkg["rev"]],
+        ["git", "checkout", "-q", "FETCH_HEAD"],
+    ):
+        r = subprocess.run(cmd, cwd=repo_dir, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if r.returncode != 0:
+            raise SyncError(f"failed to fetch PandocVerso@{pkg['rev'][:12]}: {r.stderr.strip()}")
+    writer = repo_dir / "verso-blueprint.lua"
     if not writer.is_file():
-        raise SyncError(f"pandoc-verso writer not found at {writer} (run `lake update` / `lake build` first)")
+        raise SyncError(f"verso-blueprint.lua not found in PandocVerso@{pkg['rev'][:12]}")
+    return writer
+
+
+def render_tarball(tarball: Path, explicit_writer: str | None, out_dir: Path) -> list[str]:
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        safe_extract(tarball, work)
-        manifest_path = work / "manifest.json"
+        writer = resolve_writer(explicit_writer, work)
+        extract_dir = work / "ast"
+        extract_dir.mkdir()
+        safe_extract(tarball, extract_dir)
+        manifest_path = extract_dir / "manifest.json"
         if not manifest_path.is_file():
             raise SyncError("ast.tar.gz is missing manifest.json")
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -140,7 +172,7 @@ def render_tarball(tarball: Path, writer: Path, out_dir: Path) -> list[str]:
         seen_mods: dict[PurePosixPath, str] = {}
         modules: list[str] = []
         for doc in docs:
-            src = work / doc
+            src = extract_dir / doc
             if not src.is_file():
                 raise SyncError(f"manifest document not found in archive: {doc!r}")
             mod_rel = doc_to_module_rel(doc)
@@ -161,10 +193,10 @@ def render_tarball(tarball: Path, writer: Path, out_dir: Path) -> list[str]:
             modules.append("Blueprint." + ".".join((*mod_rel.parts[:-1], mod_rel.stem)))
 
         # Copy non-JSON local assets (excluding manifest.json) into Blueprint/Assets/
-        for path in sorted(work.rglob("*")):
+        for path in sorted(extract_dir.rglob("*")):
             if not path.is_file():
                 continue
-            rel = PurePosixPath(path.relative_to(work).as_posix())
+            rel = PurePosixPath(path.relative_to(extract_dir).as_posix())
             if rel == PurePosixPath("manifest.json") or rel in doc_set:
                 continue
             dest = out_dir / "Assets" / rel
@@ -221,7 +253,7 @@ def cmd_check(args: argparse.Namespace) -> None:
 
         expected_dir = tmp_dir / "expected"
         expected_dir.mkdir()
-        render_tarball(tarball, Path(args.writer), expected_dir)
+        render_tarball(tarball, args.writer, expected_dir)
         expected = collect_human_files(expected_dir)
 
     missing = sorted(set(expected) - set(actual))
@@ -256,7 +288,7 @@ def cmd_sync(args: argparse.Namespace) -> None:
 
         staged = tmp_dir / "staged"
         staged.mkdir()
-        modules = render_tarball(tarball, Path(args.writer), staged)
+        modules = render_tarball(tarball, args.writer, staged)
 
         # Replace only human-generated files under Blueprint/, preserving *AI.lean
         for old_rel in collect_human_files(BLUEPRINT_DIR):
@@ -289,7 +321,7 @@ def main() -> None:
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name in ("sync", "check"):
         p = sub.add_parser(name)
-        p.add_argument("--writer", default=str(DEFAULT_WRITER), help="Path to verso-blueprint.lua")
+        p.add_argument("--writer", help="Explicit path to verso-blueprint.lua")
         p.add_argument("--tarball", help="Local ast.tar.gz path (for offline testing)")
         if name == "sync":
             p.add_argument("--sha", help="Explicit 40-char upstream commit SHA")

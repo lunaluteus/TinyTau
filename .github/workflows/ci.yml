@@ -19,11 +19,6 @@ jobs:
       - uses: pandoc/actions/setup@v1
         with:
           version: '3.14'
-      - name: Fetch PandocVerso writer if needed
-        if: ${{ hashFiles('Blueprint/**') != '' }}
-        uses: leanprover/lean-action@v1
-        with:
-          build: 'false'
       - name: Verify Blueprint/ human-generated files
         run: python3 .tinytau/scripts/sync.py check
 
@@ -49,6 +44,13 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: 'false'
+          use-github-cache: 'false'
+      - uses: actions/cache@v4
+        with:
+          path: .lake
+          key: blueprint-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}
+          restore-keys: |
+            blueprint-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
       - name: Build and verify Blueprint site
         run: |
           lake exe vbp build
