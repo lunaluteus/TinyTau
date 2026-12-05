@@ -5,18 +5,12 @@ description: Diagnose and resolve the latest failed CI run on the current branch
 
 ## Procedure
 
-1. **Inspect Failed Run**: Using the failing run detected during mode selection in [`worker.md`](./worker.md), inspect its failure logs per [`guide/check.md`](/.tinytau/guide/check.md#checking-ci-status).
-
+1. **Inspect Failed Run**: Inspect failure logs per [`guide/check.md`](/.tinytau/guide/check.md#checking-ci-status).
 2. **Diagnose & Fix Root Cause**:
-
-   - **`compare-human` job failure**: Restore any accidentally modified human-authored file under `roadmap/` to match `human-repo` at the recorded `human-sha`. Leave `.tinytau/sync.yml` untouched in a fix.
-   - **`Build` job — Lean verification failure** (`lean-action`): Fix compilation errors, warnings, or non-standard axioms.
-   - **`Build` job — documentation/site failure** (Quarto rendering, `docgen-action`, link rewriting, or Pages artifact upload) or **`Pages` job failure**: Identify the root cause.
-   
-     - If it is a network issue, ignore it and continue to the next actionable worker mode. The next submission can retry the CI run.
-     
-     - If it is a configuration issue (e.g. `lakefile.toml`, `.tinytau/config.yml`), report it to the human, then ignore it and continue to the next actionable worker mode. Configuration files should never be touched without human intervention.
-     
-     - Otherwise, it should be a fixable issue in the Lean codebase. Fix the issue and go to the next step.
-
-3. **Self-Check & Commit**: Review the fix against the failing check's requirements and [`guide/rubrics.md`](/.tinytau/guide/rubrics.md). Commit per [`worker.md`](./worker.md#committing-work). After pushing, continue to the next actionable task while CI runs. Check the workflow result during mode selection in a later round.
+   - **`compare-human` failure**: Restore any accidentally modified human-generated file under `Blueprint/` using `python3 .tinytau/scripts/sync.py sync --sha <locked-sha>` (leaving `.tinytau/sync.yml` unchanged).
+   - **`lean` failure**: Fix compilation errors, warnings (`--wfail`), or non-standard axioms (`axiom-audit`).
+   - **`blueprint` or `pages` failure**: Identify the root cause:
+     - Network/transient failure: ignore and continue to the next actionable mode.
+     - Configuration issue (`lakefile.toml`, `.tinytau/config.yml`): report to the human and do not modify config files without instruction.
+     - Blueprint/Lean issue (broken `{bpref}` / `{ref}`, duplicate labels, invalid `*AI.lean` syntax): fix it cleanly.
+3. **Self-Check & Commit**: Review against [`guide/rubrics.md`](/.tinytau/guide/rubrics.md) and commit per [`worker.md`](./worker.md#committing-work).

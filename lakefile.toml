@@ -8,11 +8,23 @@ pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
+weak.verso.blueprint.project = "ExampleLibrary"
+weak.verso.blueprint.autoDeps = true
 
 [[require]]
 name = "TauCeti"
 scope = "TauCetiProject"
 rev = "v4.36.0"
+
+[[require]]
+name = "VersoBlueprint"
+git = "https://github.com/leanprover/verso-blueprint.git"
+rev = "17844f7c0cc57c454a495a83af6988fe0c30c421"
+
+[[require]]
+name = "PandocVerso"
+git = "https://github.com/sun123zxy/pandoc-verso.git"
+rev = "290638a0b632278728b89093dac189711f5d2104"
 
 [[cache.service]]
 name = "tauceti"
@@ -22,3 +34,11 @@ revisionEndpoint = "https://cache.taucetiproject.org/revisions"
 
 [[lean_lib]]
 name = "ExampleLibrary"
+
+[[lean_lib]]
+name = "Blueprint"
+leanOptions = { weak.linter.hashCommand = false }
+
+[[lean_exe]]
+name = "blueprint"
+root = "BlueprintMain"

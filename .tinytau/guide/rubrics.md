@@ -9,12 +9,12 @@ Use these rubrics as a self-check reference before committing `Fix`, `Feat`, `Re
 
 Every new definition and theorem must faithfully capture the intended mathematics. Passing Lean verification ([`guide/check.md`](/.tinytau/guide/check.md)) guarantees valid, warning-free proofs using only standard axioms, not that a statement says what it should. Inspect every definition and statement adversarially: try to find a counterexample, vacuous case, or hidden narrowing.
 
-- **No Mis-formalization**: Verify that the Lean statement matches `roadmap/`. Check quantifiers, implication directions, edge cases (empty, zero, degenerate, characteristic `p`), and underlying objects.
+- **No Mis-formalization**: Verify that the Lean statement matches `Blueprint/`. Check quantifiers, implication directions, edge cases (empty, zero, degenerate, characteristic `p`), and underlying objects.
 - **No Weakened Claims / Content in Hypotheses**: Do not make hypotheses too strong or smuggle real mathematical content into assumptions (e.g., a structure turning downstream theorems into fields rather than consequences).
 - **No Vacuity or Tautology**: Avoid statements that hold trivially, definitions defeq to `True` or to their own restatement, or definitions that shift difficulty elsewhere instead of discharging it.
 - **No Placeholders**: Never use `True` or any trivial stand-in in a signature or structure field.
 - **No Unexercised Predicates**: Every new `Prop`-valued definition, class, or hypothesis structure should have a consuming theorem or a nontrivial witness.
-- **No Over-Strong Assumptions**: Do not add typeclass or structural assumptions that narrow the claim beyond the roadmap target—unless explicitly documented as a stepping-stone lemma in `*-ai.qmd` while keeping the main target `ok: false`.
+- **No Over-Strong Assumptions**: Do not add typeclass or structural assumptions that narrow the claim beyond the Blueprint target—unless explicitly documented as a stepping-stone lemma in `*AI.lean` while leaving the main target unattached.
 - **No Faked Prerequisites**: If a target needs a missing prerequisite, formalize the real prerequisite first rather than assuming it, bundling it as a hypothesis, or substituting a weaker stand-in.
 
 ## Reuse and Duplication (`reuse`)
@@ -32,27 +32,23 @@ Reuse existing declarations from Mathlib, Tau Ceti, and the local project instea
 Keep each commit focused on a single coherent topic that belongs in the repository.
 
 - **Existing Code (`Refactor` mode)**: Refactoring, relocating, renaming, simplifying, re-proving, modestly generalizing, or fixing doc–code drift for existing material is in scope.
-- **Dependency Upgrades (`Bump` mode)**: Updating `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, minimal compatibility fixes in `.lean` files, and marking newly redundant or unsuitable targets as `ok: refactor` in `*-ai.yml` is one coherent unit.
+- **Dependency Upgrades (`Bump` mode)**: Updating `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, and minimal compatibility fixes in `.lean` files is one coherent unit.
 - **No Unrequested Dependency Changes**: Outside `Bump` mode, do not add, remove, or modify Lean/Lake dependencies or toolchain pins (`lakefile.toml`, `lakefile.lean`, `lake-manifest.json`, `lean-toolchain`), and do not run `lake update`, unless explicitly instructed by the user.
-- **New Mathematical Material (`Feat` mode)**: New definitions, theorems, instances, or files must advance a specific `roadmap/` target or provide a concrete, proximate prerequisite for one. Avoid speculative theory ("might be useful later") detached from the roadmap.
-- **Single Topic**: Do not bundle unrelated roadmap targets or mix opportunistic refactoring of unrelated areas with new feature work. Updating `*-ai.qmd` and `*-ai.yml` alongside the Lean code for the same target counts as one coherent unit.
+- **New Mathematical Material (`Feat` mode)**: New definitions, theorems, instances, or files must advance a specific `Blueprint/` target or provide a concrete, proximate prerequisite for one. Avoid speculative theory ("might be useful later") detached from the blueprint.
+- **Single Topic**: Do not bundle unrelated blueprint targets or mix opportunistic refactoring of unrelated areas with new feature work. Updating `*AI.lean` / `Blueprint.lean` alongside the Lean code for the same target counts as one coherent unit.
 
-## Roadmap Integrity and Soundness (`roadmap`)
+## Blueprint Integrity and Soundness (`blueprint`)
 
-Keep edits under `roadmap/` (and `.tinytau/sync.yml`) mathematically sound, properly attributed, and consistent with the Lean codebase.
+Keep edits under `Blueprint/` (and `.tinytau/sync.yml`) mathematically sound, properly attributed, and consistent with the Lean codebase.
 
 - **Human File Protection**:
-  - Human-authored files under `roadmap/` (files without an `-ai` stem suffix per [`schema/roadmap.md`](/.tinytau/schema/roadmap.md)) are strictly read-only except during `Sync`. The [compare-human job](/.github/workflows/ci.yml) verifies byte-for-byte equality against `human-repo` at `.tinytau/sync.yml`'s `human-sha`.
-  - Never modify `.tinytau/sync.yml` or human-authored files outside `Sync`.
-  - Never edit `.lean` files in a `Sync` commit.
-- **AI Roadmap Exposition (`*-ai.qmd`)**:
-  - **No Unanchored Theory**: Every new `*-ai.qmd` file and AI-added `::: {#id}` target must name the human target(s) or concrete formalization gap it serves.
-  - **Soundness & Clarity**: Definitions, assumptions, and intermediate lemmas in `*-ai.qmd` must be mathematically sound, unambiguous, and consistent with both human prose and Lean code.
-- **Metadata Consistency (`*-ai.yml`)**:
-  - Every `id` must match an existing `::: {#id}` fenced div in the paired roadmap file.
-  - `ok` (`true` | `false` | `refactor`) must reflect reality (`ok: true` only when completely formalized; `ok: refactor` when invalidated, mismatched, or flagged for cleanup).
-  - Every `/docs/...` path in `docs` must point to an actual module and declaration in the repo, and `comment`s must accurately note representation/typeclass choices or remaining work.
-  - Links in `depends` must point to valid `/roadmap/...` files/targets and form an acyclic planning graph.
+  - Human-generated files under `Blueprint/` (files without an `AI` stem suffix and `Blueprint/Assets/`, per [`schema/roadmap.md`](/.tinytau/schema/roadmap.md)) are strictly read-only except during `Sync`. The [compare-human job](/.github/workflows/ci.yml) verifies byte-for-byte equality against the AST release locked in `.tinytau/sync.yml`.
+  - Never modify `.tinytau/sync.yml` or human-generated `Blueprint/` files outside `Sync`.
+  - Never edit `<ProjectName>/` Lean files in a `Sync` commit.
+- **AI Companion Modules (`*AI.lean`)**:
+  - **No Unanchored Theory**: Every new `*AI.lean` file and AI-added Blueprint node must name the human target(s) or concrete formalization gap it serves.
+  - **Soundness & Clarity**: Definitions, assumptions, and intermediate lemmas in `*AI.lean` must be mathematically sound, unambiguous, and consistent with both human prose and Lean code.
+  - **Accurate Attachments**: Every `@[blueprint "label"]` attribute must faithfully match the informal statement for `"label"`, and `lake exe vbp check` must pass cleanly.
 
 ## Attribution (`attribution`)
 

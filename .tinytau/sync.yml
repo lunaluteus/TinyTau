@@ -1,4 +1,5 @@
-# Human commit currently imported into roadmap/.
-# Sync updates human-sha in the same commit as the copied human files.
-# null means no human commit has been imported yet.
+# Human commit and AST release archive currently imported into Blueprint/.
+# Sync updates both fields in the same commit as the generated files.
+# null means no human AST release has been imported yet.
 human-sha: null
+human-ast-sha: null

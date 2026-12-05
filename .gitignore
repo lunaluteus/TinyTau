@@ -1,6 +1,3 @@
 /.lake
-/_site
-/docbuild
+/_out
 *.log
-
-/.luarc.json

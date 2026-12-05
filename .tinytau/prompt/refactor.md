@@ -1,11 +1,11 @@
 ---
 name: Worker Mode `Refactor`
-description: Resolve an `ok: refactor` target, technical debt, or doc-code drift before taking on new `Feat` work.
+description: Resolve technical debt, doc-code drift, or follow-ups from Sync/Bump before taking on new Feat work.
 ---
 
 ## Procedure
 
-1. Refactor or repair the Lean code and update all affected `*-ai.qmd` and `*-ai.yml` entries per [`schema/metadata.md`](/.tinytau/schema/metadata.md) (set `ok: true` with verified `/docs/...` paths in `docs`, update `depends` and `comment` once resolved, or remove obsolete entries if the target was deleted).
-2. Update all affected callers and any stale roadmap references in Lean docstrings across the repository. Update the links and commit pins per [`schema/docs.md`](/.tinytau/schema/docs.md#commit-pinned-roadmap-references).
-3. Verify per [`guide/check.md`](/.tinytau/guide/check.md).
+1. Refactor or repair the Lean code in `<ProjectName>/`, updating any `@[blueprint "..."]` attributes and companion `*AI.lean` modules as needed.
+2. Update all affected callers and docstrings across the repository.
+3. Verify per [`guide/check.md`](/.tinytau/guide/check.md) (`lake build --wfail`, and `lake exe vbp build && lake exe vbp check` if blueprint nodes changed).
 4. Review your changes against [`guide/rubrics.md`](/.tinytau/guide/rubrics.md) and commit per [`worker.md`](./worker.md#committing-work).

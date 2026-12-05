@@ -1,45 +1,43 @@
 ---
-name: Roadmap Structure
-description: Defines file ownership, .qmd conventions, and metadata pairing under roadmap/.
+name: Blueprint Structure and AST Release Contract
+description: Defines the upstream Pandoc JSON AST release format, Blueprint/ file ownership, and Lean declaration attachment rules.
 ---
 
-## Ownership Rule
+## Upstream AST Release Contract
 
-- **Human-authored files** (stem does **not** end with `-ai`): Includes `.qmd`, `.tex`, `.md`, `.bib`, `_quarto.yml`, `.tauwanted`, figures, and any other source assets. These files are **strictly read-only** for AI agents and are updated only via verbatim upstream `Sync`.
-- **AI-maintained files** (stem ends with `-ai`): Every file created or edited by an AI agent under `roadmap/` must carry `-ai` before its extension (e.g., `*-ai.qmd`, `*-ai.yml`).
+The human repository (`human-repo` in [`.tinytau/config.yml`](/.tinytau/config.yml)) owns its source format, macros, and build pipeline, and publishes standard Pandoc JSON AST releases for TinyTau to consume:
 
-## Formalization Scope (`tinytau: true` and `.tauwanted`)
+- **Release tag**: `ast-<full-40-char-commit-sha>`, pointing to that exact commit on `human-branch`.
+- **Release asset**: a gzip-compressed tar archive named `ast.tar.gz` (no symlinks or `..` path escapes).
+- **Archive layout**:
+  - `manifest.json` at the archive root with a non-empty ordered list of Pandoc JSON AST paths:
+    ```json
+    {
+      "documents": ["intro.json", "area1/topic.json"]
+    }
+    ```
+  - Each listed `.json` file is a standard Pandoc JSON AST compatible with Pandoc 3.x and [`pandoc-verso`](https://github.com/sun123zxy/pandoc-verso).
+  - Any other regular files in the archive (figures, diagrams, etc.) are treated as local assets and copied verbatim under `Blueprint/Assets/`.
 
-Whether a human `<stem>` (file path without extension) is a formalization target is determined by its merged frontmatter and `.tauwanted` rules (see [`schema/metadata.md`](/.tinytau/schema/metadata.md) for field and pattern schemas):
+## Ownership Rule under `Blueprint/`
 
-- **Resolution Rule**:
+- **Human-generated files (strictly read-only for AI)**:
+  - Every `.lean` file under `Blueprint/` whose stem does **not** end with `AI` (e.g., `Blueprint/Topic.lean`, `Blueprint/Area1/Topic.lean`).
+  - Everything under `Blueprint/Assets/`.
+  - These files are generated mechanically by `.tinytau/scripts/sync.py sync` using the `verso-blueprint.lua` writer locked in `.lake/packages/PandocVerso/` and verified byte-for-byte by `sync.py check`.
+- **AI-maintained files**:
+  - Companion and supplementary Verso modules under `Blueprint/` whose stem ends with `AI` (e.g., `Blueprint/TopicAI.lean`, `Blueprint/Foundations/ExtraAI.lean`).
+  - Root `Blueprint.lean` (includes human modules, AI companion modules, `{blueprint_graph}`, and `{blueprint_summary}`).
 
-  - An explicit `tinytau: false` in `<stem>`'s merged frontmatter overrides `.tauwanted`.
-  - Otherwise, if `tinytau: true` appears in `<stem>`'s merged frontmatter, or any non-excluded file sharing `<stem>` matches `.tauwanted`, **all** sibling files sharing `<stem>` (e.g., `.pdf`, `.tex`, `.png`, `.qmd`) are treated as formalization targets.
-  - When `<stem>` is opted in, `Sync` maintains `<stem>-ai.qmd` and `<stem>-ai.yml` to coordinate formalization details—for example, storing OCR'd `::: {#id}` targets for `.pdf` or image sources.
-  - Unwanted human files remain read-only reference context in `roadmap/` without `*-ai.qmd` or `*-ai.yml`.
+## Module Path Mapping
 
-## Conventions for `.qmd` Files
+Each path in `manifest.json` maps deterministically to a Lean module under `Blueprint/`:
 
-### Human-Authored `.qmd`
+- Path segments are converted to UpperCamelCase Lean identifiers (splitting on non-alphanumeric characters); e.g., `area1/prime-gaps.json` → `Blueprint/Area1/PrimeGaps.lean` (`Blueprint.Area1.PrimeGaps`).
+- Mapping to a stem ending in `AI` or colliding with another document in the same manifest is an error.
 
-Minimal conventions recommended for human authors:
+## Connecting Formalizations to the Blueprint
 
-- Include frontmatter (`title`, `description`/`abstract`, and optional `tinytau`) per [`schema/metadata.md`](/.tinytau/schema/metadata.md) so agents can scan files progressively.
-- Wrap trackable definitions, lemmas, propositions, and theorems in fenced divs with explicit IDs, e.g. `::: {#thm-main}`, `::: {#def-basic}`, `::: {#lem-aux}`, `::: {#prp-key}`.
-
-### Human-Authored other files
-
-No special conventions are required. For example, you may include a `.pdf` paper in `roadmap/` for reference, and the agent may OCR and parse it into a `*-ai.qmd` file. Frontmatter and formalization targets could be interpreted there.
-
-### AI-Authored `*-ai.qmd`
-
-- Include `title` and `description` (or `abstract`) frontmatter per [`schema/metadata.md`](/.tinytau/schema/metadata.md).
-- Use fenced divs (`::: {#id}`) for any new auxiliary targets, and state which human target(s) each file or target serves.
-
-## Metadata Pairing
-
-Each roadmap document uses a single YAML sidecar file (`*-ai.yml`) in the same directory:
-
-- **Human file + optional AI companion**: `roadmap/path/<stem>.<ext>` (e.g., `topic.qmd`) and `roadmap/path/<stem>-ai.qmd` share `roadmap/path/<stem>-ai.yml`.
-- **Standalone AI file**: `roadmap/path/<stem>-ai.qmd` uses `roadmap/path/<stem>-ai.yml`.
+- Formalizations live in `<ProjectName>/` and attach to human statement labels via `@[blueprint "label"]` (requiring only `import VersoBlueprint`—never import `Blueprint/*` or `PandocVerso` from the math library).
+- Project-wide `weak.verso.blueprint.autoDeps = true` in `lakefile.toml` infers statement and proof dependencies automatically from compiled Lean declarations.
+- Use `Blueprint/<Topic>AI.lean` when you need informal supplementary lemmas (`:::lemma_ "lem-aux"`) or missing proofs (`:::proof "thm-main"`) that cannot be expressed solely by attaching Lean code to existing human statements.
