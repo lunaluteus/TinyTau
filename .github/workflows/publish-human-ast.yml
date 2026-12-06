@@ -25,16 +25,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "${RUNNER_TEMP}/ast-bundle"
-          for doc in notes reading; do
-            quarto render "$doc.qmd" --to json --output "$doc.json"
-            cp "$doc.json" "${RUNNER_TEMP}/ast-bundle/"
-          done
-          cp -r assets "${RUNNER_TEMP}/ast-bundle/"
-          printf '%s\n' '{"version":1,"documents":["notes.json","reading.json"],"assets":["assets/points.svg"]}' > "${RUNNER_TEMP}/ast-bundle/manifest.json"
+          quarto render arithmetic.qmd --to json --output arithmetic.json
+          cp arithmetic.json "${RUNNER_TEMP}/ast-bundle/"
+          printf '%s\n' '{"documents":["arithmetic.json"]}' > "${RUNNER_TEMP}/ast-bundle/manifest.json"
           commit_time="$(git show -s --format=%ct "$GITHUB_SHA")"
           tar --format=gnu --sort=name --mtime="@$commit_time" \
             --owner=0 --group=0 --numeric-owner --mode='u=rwX,go=rX' \
-            -C "${RUNNER_TEMP}/ast-bundle" -cf - manifest.json notes.json reading.json assets |
+            -C "${RUNNER_TEMP}/ast-bundle" -cf - manifest.json arithmetic.json |
             gzip -n > "${RUNNER_TEMP}/ast.tar.gz"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -64,5 +61,5 @@ jobs:
             gh release download "$tag" --pattern ast.tar.gz --output - |
               cmp "${RUNNER_TEMP}/release/ast.tar.gz" -
           else
-            gh release create "$tag" "${RUNNER_TEMP}/release/ast.tar.gz" --target "$GITHUB_SHA" --title "$tag" --notes "Pandoc JSON and resources for $GITHUB_SHA"
+            gh release create "$tag" "${RUNNER_TEMP}/release/ast.tar.gz" --prerelease --target "$GITHUB_SHA" --title "$tag" --notes "Pandoc JSON AST archive for $GITHUB_SHA"
           fi

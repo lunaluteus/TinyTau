@@ -1,0 +1,21 @@
+---
+title: "Arithmetic"
+---
+
+A minimal placeholder roadmap demonstrating the TinyTau blueprint workflow.
+
+::: {#def-even}
+## Even natural number
+
+A natural number $n \in \mathbb{N}$ is *even* if there exists $k \in \mathbb{N}$ such that $n = 2k$.
+:::
+
+::: {#thm-even-add}
+## Sum of even numbers
+
+If $m, n \in \mathbb{N}$ are even (see @def-even), then $m + n$ is even.
+:::
+
+::: {.proof}
+Write $m = 2a$ and $n = 2b$ for $a, b \in \mathbb{N}$. Then $m + n = 2(a + b)$, so $m + n$ is even.
+:::
