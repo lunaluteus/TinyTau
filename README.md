@@ -15,10 +15,10 @@ Inspired by the [Tau Ceti](https://github.com/TauCetiProject/TauCeti) project, T
 .tinytau/                      # Config, lockfile, sync script, schemas, guides, and prompts
 .github/workflows/ci.yml       # Continuous verification and Blueprint deployment
 Blueprint/                     # VersoBlueprint documents
-  Topic.lean                   # Human-authored chapter (read-only for AI)
-  TopicAI.lean                 # AI-maintained companion chapter
+  Topic.lean                   # Human-authored document (read-only for AI)
+  TopicAI.lean                 # AI-maintained companion
   Area1/
-    Subtopic.lean              # Nested human-authored chapter
+    Subtopic.lean              # Nested human-authored document
     SubtopicAI.lean            # Nested AI-maintained companion
   Assets/                      # Local assets synced from upstream (read-only for AI)
 Blueprint.lean                 # Top-level Blueprint index
