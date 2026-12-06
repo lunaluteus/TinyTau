@@ -13,21 +13,21 @@ Inspired by the [Tau Ceti](https://github.com/TauCetiProject/TauCeti) project, T
 
 ```sh
 .tinytau/                      # Config, lockfile, sync script, schemas, guides, and prompts
-.github/workflows/ci.yml       # Split CI: compare-human → lean → blueprint → pages
-Blueprint/                     # VersoBlueprint documents (human-generated + AI companions)
-  Topic.lean                   # Mechanically generated from human AST release (read-only for AI)
-  TopicAI.lean                 # AI-maintained companion (supplementary lemmas, missing proofs)
+.github/workflows/ci.yml       # Continuous verification and Blueprint deployment
+Blueprint/                     # VersoBlueprint documents
+  Topic.lean                   # Human-authored chapter (read-only for AI)
+  TopicAI.lean                 # AI-maintained companion chapter
   Area1/
-    Subtopic.lean              # Generated from area1/subtopic.json
-    SubtopicAI.lean            # AI-maintained companion
-  Assets/                      # Local assets copied from ast.tar.gz (read-only for AI)
-Blueprint.lean                 # Top-level Blueprint index ({include 0 ...}, graph, summary)
-BlueprintMain.lean             # Blueprint site generator entry point (`lake exe vbp build`)
+    Subtopic.lean              # Nested human-authored chapter
+    SubtopicAI.lean            # Nested AI-maintained companion
+  Assets/                      # Local assets synced from upstream (read-only for AI)
+Blueprint.lean                 # Top-level Blueprint index
+BlueprintMain.lean             # Blueprint site generator entry point
 Library/                       # AI-maintained Lean 4 library
 Library.lean                   # Lean 4 library root
 AGENTS.md                      # Entry point for your AI agent
-lakefile.toml                  # Lean 4 dependencies (TauCeti, VersoBlueprint, PandocVerso)
-lake-manifest.json             # Locked dependency revisions (locks both Lean and Lua writer)
+lakefile.toml                  # Lean 4 project configuration
+lake-manifest.json             # Locked dependency revisions
 lean-toolchain                 # Lean 4 version pin
 ```
 
