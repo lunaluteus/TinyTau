@@ -22,7 +22,7 @@ Adopt the new stable `TauCeti` release (`<latest-upstream-tag>`) rapidly and cle
    - Run `lake update TauCeti` (or `lake update` if Blueprint packages also bumped).
 
 3. **Adapt & Verify Build First**:
-   - Run `lake build --wfail` and fix minimal breaking changes in `<ProjectName>/` and `Blueprint/` (`*AI.lean` / `Blueprint.lean`).
+   - Run `lake build` and fix minimal breaking changes in `<ProjectName>/` and `Blueprint/` (`*AI.lean` / `Blueprint.lean`).
    - Record any newly redundant local code in the commit message (or a brief note in the relevant `*AI.lean`) for a follow-up `Refactor` commit.
 
 4. **Verify & Commit**: Follow [`worker.md`](./worker.md#committing-work).

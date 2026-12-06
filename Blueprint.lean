@@ -4,6 +4,7 @@ import VersoBlueprint
 import VersoBlueprint.Commands.Graph
 import VersoBlueprint.Commands.Summary
 import Library
+import Blueprint.Arithmetic
 
 open Verso.Genre Verso.Genre.Manual Informal
 
@@ -13,3 +14,5 @@ This blueprint tracks the formalization of `Library`.
 
 {blueprint_graph}
 {blueprint_summary}
+
+{include 0 Blueprint.Arithmetic}

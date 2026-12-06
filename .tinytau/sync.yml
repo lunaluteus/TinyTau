@@ -1,5 +1,5 @@
 # Human commit and AST release archive currently imported into Blueprint/.
 # Sync updates both fields in the same commit as the generated files.
 # null means no human AST release has been imported yet.
-human-commit-sha: null
-human-ast-sha: null
+human-commit-sha: "7655bc8047705e9fad898b7a5290d2a0a1abee7f"
+human-ast-sha: "sha256:8a502e017687a261078511667f1dfc61c01958cea2793c58616f317e2be02d48"

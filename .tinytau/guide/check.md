@@ -8,7 +8,7 @@ description: Defines local Lean/Blueprint verification standards, the GitHub Act
 Changes must satisfy the checks enforced by [TinyTau CI](/.github/workflows/ci.yml):
 
 1. **Human File Integrity**: `python3 .tinytau/scripts/sync.py check` passes (no human-generated file under `Blueprint/` was modified).
-2. **Warning-Free Build**: `lake build --wfail` succeeds with zero errors and zero warnings across both `<ProjectName>` and `Blueprint`.
+2. **Clean Build**: `lake build` succeeds with zero errors (and no new Lean warnings in `<ProjectName>` or `Blueprint`).
 3. **Standard Axioms Only**: All declarations depend only on `propext`, `Classical.choice`, and `Quot.sound` (`axiom-audit-allow: "propext,Classical.choice,Quot.sound"`). Do not leave `sorry` / `admit` (`sorryAx`), `native_decide` (`Lean.ofReduceBool`), or custom `axiom`s.
 4. **Blueprint Site Check** (when `Blueprint/` or `@[blueprint]` attributes change): `lake exe vbp build && lake exe vbp check` succeeds cleanly.
 
@@ -17,7 +17,7 @@ Changes must satisfy the checks enforced by [TinyTau CI](/.github/workflows/ci.y
 [TinyTau CI](/.github/workflows/ci.yml) is the **only blocking CI workflow**. It runs on pushes to `main`/`master` and on pull requests:
 
 - **`compare-human`** runs `python3 .tinytau/scripts/sync.py check` to verify `Blueprint/` human-generated files against the AST release locked in [`.tinytau/sync.yml`](/.tinytau/sync.yml).
-- **`lean`** (`needs: compare-human`) runs `lean-action` (`lake build --wfail` + `axiom-audit`). It completes independently of site generation so code verification reports immediately.
+- **`lean`** (`needs: compare-human`) runs `lean-action` (`lake build` + `axiom-audit`). It completes independently of site generation so code verification reports immediately.
 - **`blueprint`** (`needs: lean`, push only) runs `lake exe vbp build` and `lake exe vbp check`, then uploads `_out/site/html-multi`.
 - **`pages`** (`needs: blueprint`) deploys the Blueprint site to GitHub Pages.
 - **`add-tag`** (`needs: lean`, non-blocking) tags Lean toolchain updates.

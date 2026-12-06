@@ -3,10 +3,10 @@
 
 # Repository publishing Pandoc JSON AST releases (tag `ast-<full-commit-sha>`,
 # asset `ast.tar.gz`) for the human-authored mathematical writings.
-human-repo: example-org/research-roadmap
+human-repo: lunaluteus/TinyTau
 
 # Branch of human-repo tracked by Sync.
-human-branch: master
+human-branch: roadmap
 
 # Minimum gap, in hours, between the tracked upstream commit's committer
 # timestamp and the latest upstream commit's committer timestamp.
