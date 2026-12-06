@@ -18,10 +18,10 @@ Blueprint/                     # VersoBlueprint documents
   Topic.lean                   # Human-authored document (read-only for AI)
   TopicAI.lean                 # AI-maintained document
   Area1/
-    Subtopic.lean              # Nested human-authored document
-    SubtopicAI.lean            # Nested AI-maintained document
+    Subtopic.lean              # Human-authored document (read-only for AI)
+    SubtopicAI.lean            # AI-maintained document
   Foundations/
-    ExtraAI.lean               # AI-created subdirectory and standalone document
+    ExtraAI.lean               # Standalone AI-maintained document
   Assets/                      # Local assets synced from upstream (read-only for AI)
 Blueprint.lean                 # Top-level Blueprint index
 BlueprintMain.lean             # Blueprint site generator entry point
