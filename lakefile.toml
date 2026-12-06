@@ -37,7 +37,3 @@ leanOptions = { weak.linter.mathlibStandardSet = true }
 
 [[lean_lib]]
 name = "Blueprint"
-
-[[lean_exe]]
-name = "blueprint"
-root = "BlueprintMain"
