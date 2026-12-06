@@ -37,7 +37,7 @@ Pick one cohesive cleanup: duplicate, unused, obsolete, slow, or under-generaliz
 
 ### [Feat](./feat.md)
 
-Navigate `Blueprint/` per [`guide/blueprint.md`](/.tinytau/guide/blueprint.md) and `lake exe vbp query`. Pick an unformalized target whose dependencies are already formalized.
+Navigate `Blueprint/` per [`guide/navigation.md`](/.tinytau/guide/navigation.md) and `lake exe vbp query`. Pick an unformalized target whose dependencies are already formalized.
 
 If none apply, flush any due local commits per [Automatic Pushes](#automatic-pushes) and report that no actionable task is currently available.
 
