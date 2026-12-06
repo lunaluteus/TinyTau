@@ -26,7 +26,10 @@ Read `human-repo`, `human-branch`, and `sync-min-interval` from [`.tinytau/confi
 
 ### [Bump](./bump.md)
 
-Read `bump` from [`.tinytau/config.yml`](/.tinytau/config.yml). If `true`, query stable `v<major>.<minor>.<patch>` tags on `TauCetiProject/TauCeti`. Trigger `Bump` if the latest stable tag is strictly newer than the pinned `TauCeti` revision in `lakefile.toml`.
+Read `bump` from [`.tinytau/config.yml`](/.tinytau/config.yml). If `true`, query `v<major>.<minor>.<patch>` and `v<major>.<minor>.<patch>-rc<n>` tags on `TauCetiProject/TauCeti` (where `-rc1 < -rc2 < final`). Trigger `Bump` when either:
+
+- a strictly newer `TauCeti` tag (stable or RC) exists whose `lean-toolchain` is also supported by `VersoBlueprint` and `PandocVerso`; or
+- `VersoBlueprint` or `PandocVerso` has a newer compatible revision on the current `lean-toolchain` line that provides needed features or fixes.
 
 ### [Refactor](./refactor.md)
 
