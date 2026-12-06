@@ -47,7 +47,7 @@ For each task in `Fix`, `Sync`, `Bump`, `Refactor`, or `Feat`:
    - `fix(topic): resolve Lean build failure`
    - `feat(topic#thm-main): formalize main theorem`
    - `refactor(topic): deduplicate helper lemmas`
-   - `sync: import upstream AST <short-human-sha>`
+   - `sync: import upstream AST <short-human-commit-sha>`
    - `bump: update TauCeti to <latest-upstream-tag>`
 3. **Push (If Due)**: Follow [Automatic Pushes](#automatic-pushes).
 

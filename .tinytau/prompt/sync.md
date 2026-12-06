@@ -23,5 +23,4 @@ description: Import the latest human AST release into Blueprint/ via sync.py and
 
 ## Verify and Commit
 
-1. Run `python3 .tinytau/scripts/sync.py check` and `lake build --wfail`.
-2. Self-check against [`guide/rubrics.md`](/.tinytau/guide/rubrics.md) and commit per [`worker.md`](./worker.md#committing-work).
+Follow [`worker.md`](./worker.md#committing-work).

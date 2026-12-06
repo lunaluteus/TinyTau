@@ -13,4 +13,4 @@ description: Diagnose and resolve the latest failed CI run on the current branch
      - Network/transient failure: ignore and continue to the next actionable mode.
      - Configuration issue (`lakefile.toml`, `.tinytau/config.yml`): report to the human and do not modify config files without instruction.
      - Blueprint/Lean issue (broken `{bpref}` / `{ref}`, duplicate labels, invalid `*AI.lean` syntax): fix it cleanly.
-3. **Self-Check & Commit**: Review against [`guide/rubrics.md`](/.tinytau/guide/rubrics.md) and commit per [`worker.md`](./worker.md#committing-work).
+3. **Verify & Commit**: Follow [`worker.md`](./worker.md#committing-work).

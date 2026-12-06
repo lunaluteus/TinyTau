@@ -38,6 +38,5 @@ Each path in `manifest.json` maps deterministically to a Lean module under `Blue
 
 ## Connecting Formalizations to the Blueprint
 
-- Formalizations live in `<ProjectName>/` and attach to human statement labels via `@[blueprint "label"]` (requiring only `import VersoBlueprint`—never import `Blueprint/*` or `PandocVerso` from the math library).
-- Project-wide `weak.verso.blueprint.autoDeps = true` in `lakefile.toml` infers statement and proof dependencies automatically from compiled Lean declarations.
+- Attach Lean declarations in `<ProjectName>/` to human statement labels per [`schema/docs.md`](/.tinytau/schema/docs.md#connecting-declarations-to-the-blueprint) (never import `Blueprint/*` or `PandocVerso` from `<ProjectName>/`).
 - Use `Blueprint/<Topic>AI.lean` when you need informal supplementary lemmas (`:::lemma_ "lem-aux"`) or missing proofs (`:::proof "thm-main"`) that cannot be expressed solely by attaching Lean code to existing human statements.

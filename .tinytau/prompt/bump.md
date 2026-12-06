@@ -25,6 +25,4 @@ Adopt the new stable `TauCeti` release (`<latest-upstream-tag>`) rapidly and cle
    - Run `lake build --wfail` and fix minimal breaking changes in `<ProjectName>/` and `Blueprint/` (`*AI.lean` / `Blueprint.lean`).
    - Record any newly redundant local code in the commit message (or a brief note in the relevant `*AI.lean`) for a follow-up `Refactor` commit.
 
-4. **Self-Check & Commit**:
-   - Verify `python3 .tinytau/scripts/sync.py check` and `lake build --wfail` pass cleanly.
-   - Review against [`guide/rubrics.md`](/.tinytau/guide/rubrics.md) and commit per [`worker.md`](./worker.md#committing-work).
+4. **Verify & Commit**: Follow [`worker.md`](./worker.md#committing-work).
