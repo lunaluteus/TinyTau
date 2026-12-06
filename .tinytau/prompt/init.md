@@ -15,7 +15,7 @@ First read [`README.md`](/README.md), [`.tinytau/config.yml`](/.tinytau/config.y
 
 ### Local Toolchain
 
-- **Lean 4 & Lake** *(Required)*: Check `lean-toolchain`, `lakefile.toml`, and `lake --version`. Note if the project still uses `ExampleLibrary`.
+- **Lean 4 & Lake** *(Required)*: Check `lean-toolchain`, `lakefile.toml`, and `lake --version`. Note if the project still uses the default `Library` name (optional to rename).
 - **Pandoc 3.x & Python 3** *(Required for `Sync` and `compare-human`)*: Check `pandoc --version` (3.14 recommended) and `python3 --version`.
 - **Search (`rg` / `grep`)** *(Recommended)*: Check `rg --version` or `grep --version`.
 - **`lean-lsp-mcp`** *(Optional)*: Check whether `lean-lsp-mcp` is available for interactive Lean diagnostics.
@@ -31,9 +31,9 @@ Offer to help with:
 
 1. **Install or Fix Missing Tools** (OS-specific instructions).
 2. **Configure `.tinytau/config.yml`** and remind the user to enable GitHub Pages (**Settings → Pages → Source: GitHub Actions**).
-3. **Initialize the Lean Library** (if still `ExampleLibrary`):
+3. **Initialize the Lean Library** *(optional if keeping `Library`)*:
    - Ask for UpperCamelCase `<ProjectName>`.
    - Update `name`, `defaultTargets`, `weak.verso.blueprint.project`, and `[[lean_lib]] name` in `lakefile.toml`.
-   - Rename `ExampleLibrary.lean` / `ExampleLibrary/` to `<ProjectName>.lean` / `<ProjectName>/` and update imports in `Blueprint.lean`.
+   - Rename `Library.lean` / `Library/` to `<ProjectName>.lean` / `<ProjectName>/` and update imports in `Blueprint.lean`.
    - Run `lake update` (or `lake build`) and verify per [`guide/check.md`](/.tinytau/guide/check.md).
 4. **Offer to Run the First `Sync`** via `python3 .tinytau/scripts/sync.py sync` once an AST release exists on `human-repo`.

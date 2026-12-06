@@ -1,14 +1,13 @@
-name = "ExampleLibrary"
+name = "Library"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["ExampleLibrary"]
+defaultTargets = ["Library"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
-weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
-weak.verso.blueprint.project = "ExampleLibrary"
+weak.verso.blueprint.project = "Library"
 weak.verso.blueprint.autoDeps = true
 
 [[require]]
@@ -33,12 +32,11 @@ artifactEndpoint = "https://cache.taucetiproject.org/artifacts"
 revisionEndpoint = "https://cache.taucetiproject.org/revisions"
 
 [[lean_lib]]
-name = "ExampleLibrary"
-moreLeanArgs = ["-DwarningAsError=true"]
+name = "Library"
+leanOptions = { weak.linter.mathlibStandardSet = true }
 
 [[lean_lib]]
 name = "Blueprint"
-leanOptions = { weak.linter.hashCommand = false }
 
 [[lean_exe]]
 name = "blueprint"

@@ -6,7 +6,7 @@ Authors: Your Name
 import TauCeti.Analysis.Complex.Conformal.RiemannMapping.Existence
 
 /-!
-# Example Library
+# Library
 
 Starter module verifying `TauCeti` imports.
 -/

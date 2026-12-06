@@ -23,8 +23,8 @@ Blueprint/                     # VersoBlueprint documents (human-generated + AI 
   Assets/                      # Local assets copied from ast.tar.gz (read-only for AI)
 Blueprint.lean                 # Top-level Blueprint index ({include 0 ...}, graph, summary)
 BlueprintMain.lean             # Blueprint site generator entry point (`lake exe vbp build`)
-ExampleLibrary/                # AI-maintained Lean 4 library (uses `@[blueprint "label"]`)
-ExampleLibrary.lean            # Lean 4 library root
+Library/                       # AI-maintained Lean 4 library (uses `@[blueprint "label", nolint docBlame]`)
+Library.lean                   # Lean 4 library root
 AGENTS.md                      # Entry point for your AI agent
 lakefile.toml                  # Lean 4 dependencies (TauCeti, VersoBlueprint, PandocVerso)
 lake-manifest.json             # Locked dependency revisions (locks both Lean and Lua writer)

@@ -18,10 +18,10 @@ Read `gh.fix-ci` from [`.tinytau/config.yml`](/.tinytau/config.yml). If enabled 
 
 ### [Sync](./sync.md)
 
-Read `human-repo`, `human-branch`, and `sync-min-interval` from [`.tinytau/config.yml`](/.tinytau/config.yml), and `human-sha` from [`.tinytau/sync.yml`](/.tinytau/sync.yml). Fetch `<human-branch>` from `human-repo` to get `<latest-sha>` and `<latest-timestamp>`:
+Read `human-repo`, `human-branch`, and `sync-min-interval` from [`.tinytau/config.yml`](/.tinytau/config.yml), and `human-commit-sha` from [`.tinytau/sync.yml`](/.tinytau/sync.yml). Fetch `<human-branch>` from `human-repo` to get `<latest-sha>` and `<latest-timestamp>`:
 
 - Check whether release tag `ast-<latest-sha>` with asset `ast.tar.gz` exists on `human-repo`. If not published yet, skip `Sync`.
-- If `human-sha` is not `null`, require `<latest-sha> != <human-sha>` and `(<latest-timestamp> - <human-timestamp>) / 3600 >= sync-min-interval`.
+- If `human-commit-sha` is not `null`, require `<latest-sha> != <human-commit-sha>` and `(<latest-timestamp> - <human-timestamp>) / 3600 >= sync-min-interval`.
 - If both conditions hold, trigger `Sync`.
 
 ### [Bump](./bump.md)

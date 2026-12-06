@@ -181,6 +181,6 @@
    "inputRev": "main",
    "inherited": true,
    "configFile": "lakefile.toml"}],
- "name": "ExampleLibrary",
+ "name": "Library",
  "lakeDir": ".lake",
  "fixedToolchain": false}

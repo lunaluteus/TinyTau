@@ -222,20 +222,20 @@ def collect_human_files(root: Path) -> dict[str, bytes]:
 def cmd_check(args: argparse.Namespace) -> None:
     cfg = read_simple_yaml(CONFIG_PATH)
     sync = read_simple_yaml(SYNC_PATH)
-    human_sha = sync.get("human-sha")
+    human_sha = sync.get("human-commit-sha")
     ast_sha = sync.get("human-ast-sha")
 
     actual = collect_human_files(BLUEPRINT_DIR)
     if human_sha is None:
         if ast_sha is not None:
-            raise SyncError("sync.yml has human-ast-sha set while human-sha is null")
+            raise SyncError("sync.yml has human-ast-sha set while human-commit-sha is null")
         if actual:
-            raise SyncError("human-sha is null, but human-generated files exist under Blueprint/: " + ", ".join(actual))
-        print("PASS: human-sha is null and Blueprint/ has no human-generated files.")
+            raise SyncError("human-commit-sha is null, but human-generated files exist under Blueprint/: " + ", ".join(actual))
+        print("PASS: human-commit-sha is null and Blueprint/ has no human-generated files.")
         return
 
     if not SHA_RE.match(human_sha) or not ast_sha:
-        raise SyncError(f"invalid lock in sync.yml: human-sha={human_sha!r}, human-ast-sha={ast_sha!r}")
+        raise SyncError(f"invalid lock in sync.yml: human-commit-sha={human_sha!r}, human-ast-sha={ast_sha!r}")
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
@@ -307,7 +307,7 @@ def cmd_sync(args: argparse.Namespace) -> None:
         "# Human commit and AST release archive currently imported into Blueprint/.\n"
         "# Sync updates both fields in the same commit as the generated files.\n"
         "# null means no human AST release has been imported yet.\n"
-        f'human-sha: "{sha}"\n'
+        f'human-commit-sha: "{sha}"\n'
         f'human-ast-sha: "{ast_sha}"\n',
         encoding="utf-8",
     )
