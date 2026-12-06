@@ -1,6 +1,6 @@
 ---
 name: Formalization Quality Rubrics
-description: Reference quality standards for self-checking Lean 4 formalizations and roadmap updates before committing.
+description: Reference quality standards for self-checking Lean 4 formalizations and blueprint updates before committing.
 ---
 
 Use these rubrics as a self-check reference before committing `Fix`, `Feat`, `Refactor`, `Bump`, or `Sync` work.
@@ -27,7 +27,7 @@ Reuse existing declarations from Mathlib, Tau Ceti, and the local project instea
 - **No In-Repo Duplication**: Avoid `private` lemmas restating public ones up to defeq, composite lemmas already closed by `@[simp]`, and `∧`-bundles of existing lemmas. (Per-type restatements or specializations of generic lemmas are acceptable when they have genuine consumers.)
 - **No Compatibility Shims**: Do not keep compatibility-only aliases, wrapper declarations, forwarding modules, or deprecated shims.
 
-## Scope: Roadmap Fit and Single Topic (`scope`)
+## Scope: Blueprint Fit and Single Topic (`scope`)
 
 Keep each commit focused on a single coherent topic that belongs in the repository.
 
@@ -42,7 +42,7 @@ Keep each commit focused on a single coherent topic that belongs in the reposito
 Keep edits under `Blueprint/` (and `.tinytau/sync.yml`) mathematically sound, properly attributed, and consistent with the Lean codebase.
 
 - **Human File Protection**:
-  - Human-generated files under `Blueprint/` (files without an `AI` stem suffix and `Blueprint/Assets/`, per [`schema/roadmap.md`](/.tinytau/schema/roadmap.md)) are strictly read-only except during `Sync`. The [compare-human job](/.github/workflows/ci.yml) verifies byte-for-byte equality against the AST release locked in `.tinytau/sync.yml`.
+  - Human-generated files under `Blueprint/` (files without an `AI` stem suffix and `Blueprint/Assets/`, per [`schema/blueprint.md`](/.tinytau/schema/blueprint.md)) are strictly read-only except during `Sync`. The [compare-human job](/.github/workflows/ci.yml) verifies byte-for-byte equality against the AST release locked in `.tinytau/sync.yml`.
   - Never modify `.tinytau/sync.yml` or human-generated `Blueprint/` files outside `Sync`.
   - Never edit `<ProjectName>/` Lean files in a `Sync` commit.
 - **AI Companion Modules (`*AI.lean`)**:
@@ -72,13 +72,13 @@ Write statements at a practical level of generality for reuse within this reposi
 
 - **No Unused Hypotheses**: Remove assumptions that are unused or contradicted by a more general nearby theorem.
 - **General-First Factoring**: Prove the general statement first and derive special cases from it, rather than duplicating proofs across special cases.
-- **Balanced Abstraction**: Avoid both speculative over-abstraction (parameters with no consumer or roadmap need) and premature Mathlib-level over-generalization that stalls research progress.
+- **Balanced Abstraction**: Avoid both speculative over-abstraction (parameters with no consumer or blueprint need) and premature Mathlib-level over-generalization that stalls research progress.
 
 ## Placement and Imports (`placement`)
 
 Place declarations in canonical modules and keep imports clean.
 
-- **Canonical Module Home**: Place each declaration in the Lean file whose topic, abstraction level, and dependencies match it. Do not put roadmap-specific declarations in generic files, and do not hide misplaced declarations with `private`.
+- **Canonical Module Home**: Place each declaration in the Lean file whose topic, abstraction level, and dependencies match it. Do not put blueprint-specific declarations in generic files, and do not hide misplaced declarations with `private`.
 - **Clean Relocations**: Moving a declaration or module must update all in-repo imports in the same commit (no forwarding modules or `deprecated_module` shims).
 - **Minimal Imports**: Remove unused imports and avoid broad `import Mathlib` where specific module imports suffice.
 

@@ -5,7 +5,7 @@ open Verso.Genre Verso.Genre.Manual Informal PandocVerso
 
 #doc (Manual) "Arithmetic" =>
 
-A minimal placeholder roadmap demonstrating the TinyTau blueprint workflow.
+A minimal placeholder blueprint demonstrating the TinyTau workflow.
 
 :::definition "def-even"
 {span +«theorem-title»}[*Definition 1 (Even natural number)*] A natural number $`n \in \mathbb{N}` is _even_ if there exists $`k \in \mathbb{N}` such that $`n = 2k`.

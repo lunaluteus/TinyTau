@@ -6,7 +6,7 @@
 human-repo: lunaluteus/TinyTau
 
 # Branch of human-repo tracked by Sync.
-human-branch: roadmap
+human-branch: human-blueprint
 
 # Minimum gap, in hours, between the tracked upstream commit's committer
 # timestamp and the latest upstream commit's committer timestamp.
