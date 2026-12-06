@@ -2,7 +2,7 @@
 title: "Arithmetic"
 ---
 
-A minimal placeholder roadmap demonstrating the TinyTau blueprint workflow.
+A minimal placeholder blueprint demonstrating the TinyTau workflow.
 
 ::: {#def-even}
 ## Even natural number

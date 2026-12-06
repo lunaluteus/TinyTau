@@ -1,7 +1,7 @@
-name: Publish roadmap AST
+name: Publish human blueprint AST
 on:
   push:
-    branches: [roadmap]
+    branches: [human-blueprint]
 
 permissions: {}
 
@@ -35,7 +35,7 @@ jobs:
             gzip -n > "${RUNNER_TEMP}/ast.tar.gz"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: roadmap-ast
+          name: human-blueprint-ast
           path: ${{ runner.temp }}/ast.tar.gz
           if-no-files-found: error
           retention-days: 1
@@ -48,7 +48,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: roadmap-ast
+          name: human-blueprint-ast
           path: ${{ runner.temp }}/release
       - name: Publish the exact commit and its archive
         env:
