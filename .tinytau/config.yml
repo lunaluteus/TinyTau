@@ -1,7 +1,7 @@
 # Replace these sample values when setting up a TinyTau project.
 # GitHub repository names use OWNER/REPO, without a URL or a .git suffix.
 
-# Repository publishing Pandoc JSON AST releases (tag `ast-<full-commit-sha>`,
+# Repository publishing Pandoc JSON AST releases (tag `ast-<human-commit-sha>`,
 # asset `ast.tar.gz`) for the human-authored mathematical writings.
 human-repo: lunaluteus/TinyTau
 

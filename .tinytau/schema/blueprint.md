@@ -7,7 +7,7 @@ description: Defines the upstream Pandoc JSON AST release format, Blueprint/ fil
 
 The human repository (`human-repo` in [`.tinytau/config.yml`](/.tinytau/config.yml)) owns its source format, macros, and build pipeline, and publishes standard Pandoc JSON AST releases for TinyTau to consume:
 
-- **Release tag**: `ast-<full-40-char-commit-sha>`, pointing to that exact commit on `human-branch`.
+- **Release tag**: `ast-<human-commit-sha>`, pointing to that exact commit on `human-branch`.
 - **Release asset**: a gzip-compressed tar archive named `ast.tar.gz` (no symlinks or `..` path escapes).
 - **Archive layout**:
   - `manifest.json` at the archive root with a non-empty ordered list of Pandoc JSON AST paths:
