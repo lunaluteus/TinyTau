@@ -8,9 +8,9 @@ description: Defines local Lean/Blueprint verification standards, the GitHub Act
 Changes must satisfy the checks enforced by [TinyTau CI](/.github/workflows/ci.yml):
 
 1. **Human File Integrity**: `python3 .tinytau/scripts/sync.py check` passes (no human-generated file under `Blueprint/` was modified).
-2. **Clean Build**: `lake build` succeeds with zero errors (and no new Lean warnings in `<ProjectName>` or `Blueprint`).
+2. **Warning-Free Library Build**: `lake build --wfail` succeeds with zero errors and zero warnings across `<ProjectName>`.
 3. **Standard Axioms Only**: All declarations depend only on `propext`, `Classical.choice`, and `Quot.sound` (`axiom-audit-allow: "propext,Classical.choice,Quot.sound"`). Do not leave `sorry` / `admit` (`sorryAx`), `native_decide` (`Lean.ofReduceBool`), or custom `axiom`s.
-4. **Blueprint Site Check** (when `Blueprint/` or `@[blueprint]` attributes change): `lake exe vbp build && lake exe vbp check` succeeds cleanly.
+4. **Blueprint Site Check** (when `Blueprint/` changes): `lake exe vbp build && lake exe vbp check` succeeds cleanly.
 
 ## GitHub Actions CI
 

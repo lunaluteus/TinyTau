@@ -5,6 +5,7 @@ import VersoBlueprint.Commands.Graph
 import VersoBlueprint.Commands.Summary
 import Library
 import Blueprint.Arithmetic
+import Blueprint.ArithmeticAI
 
 open Verso.Genre Verso.Genre.Manual Informal
 

@@ -1,6 +1,6 @@
 ---
 name: Worker Mode `Feat`
-description: Formalize an open Blueprint/ target in Lean 4 and attach it via @[blueprint].
+description: Formalize an open Blueprint/ target in Lean 4 and attach it via blueprint_attach.
 ---
 
 ## Procedure

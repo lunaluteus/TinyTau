@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CONFIG_PATH = ROOT / ".tinytau/config.yml"
 SYNC_PATH = ROOT / ".tinytau/sync.yml"
 BLUEPRINT_DIR = ROOT / "Blueprint"
-DEFAULT_WRITER = ROOT / ".lake/packages/PandocVerso/verso-blueprint.lua"
+DEFAULT_WRITER = ROOT / ".lake/packages/PandocVerso/filters/verso-blueprint.lua"
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 IDENT_RE = re.compile(r"^[A-Za-z][A-Za-z0-9]*$")
 
@@ -147,9 +147,9 @@ def resolve_writer(explicit: str | None, work: Path) -> Path:
         r = subprocess.run(cmd, cwd=repo_dir, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         if r.returncode != 0:
             raise SyncError(f"failed to fetch PandocVerso@{pkg['rev'][:12]}: {r.stderr.strip()}")
-    writer = repo_dir / "verso-blueprint.lua"
+    writer = repo_dir / "filters" / "verso-blueprint.lua"
     if not writer.is_file():
-        raise SyncError(f"verso-blueprint.lua not found in PandocVerso@{pkg['rev'][:12]}")
+        raise SyncError(f"filters/verso-blueprint.lua not found in PandocVerso@{pkg['rev'][:12]}")
     return writer
 
 

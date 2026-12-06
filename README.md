@@ -7,7 +7,7 @@ TinyTau is a lightweight, out-of-the-box continuous Lean 4 formalization workflo
 Inspired by the [Tau Ceti](https://github.com/TauCetiProject/TauCeti) project's roadmap design, TinyTau takes a blueprint-driven approach:
 
 - **Progressive human-first writing.** Author your papers and notes in whatever toolchain you prefer (LaTeX, Quarto, Markdown, …) and publish standard Pandoc JSON AST releases. TinyTau mechanically converts them into [VersoBlueprint](https://github.com/leanprover/verso-blueprint) via [pandoc-verso](https://github.com/sun123zxy/pandoc-verso), while your AI agent formalizes the mathematics in Lean 4 and maintains supplementary `*AI.lean` notes.
-- **Stay "tiny".** Instead of heavy orchestration or hand-maintained dependency YAML, we let `VersoBlueprint` (`@[blueprint]` + `verso.blueprint.autoDeps`) infer the dependency graph and formalization status directly from Lean 4, and trust a single strong coding agent to work autonomously.
+- **Stay "tiny".** Instead of heavy orchestration or hand-maintained dependency YAML, we let `VersoBlueprint` (`blueprint_attach` + `verso.blueprint.autoDeps`) infer the dependency graph and formalization status directly from Lean 4, and trust a single strong coding agent to work autonomously.
 
 ## Repository Structure
 

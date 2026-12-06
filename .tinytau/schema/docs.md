@@ -11,7 +11,11 @@ description: Defines requirements for Lean documentation and Blueprint declarati
 
 ## Connecting Declarations to the Blueprint
 
-- Attach Lean declarations (both `def`/`structure`/`class`/`inductive` and `theorem`) to Blueprint statements uniformly using `@[blueprint "label", nolint docBlame]` (where `"label"` matches the statement label in `Blueprint/`), and **omit** any `/-- ... -/` docstring on the attached declaration.
-  - Because `VersoBlueprint` treats a declaration docstring on `@[blueprint "label"]` as an authored informal statement body, omitting `/-- ... -/` keeps the attachment a pure bodyless association that composes cleanly with `Blueprint/<Topic>.lean` without needing `import Blueprint.*` (only `import VersoBlueprint` is required; `nolint` is already transitively imported via `Mathlib`/`TauCeti`).
-  - Keep normal `/-- ... -/` docstrings (and `docBlame`) on non-blueprint helper definitions.
-- Rely on project-wide `verso.blueprint.autoDeps` to infer dependencies from compiled Lean terms; add explicit `uses := [...]` or `proofUses := [...]` only when an informal dependency is not yet reflected in Lean.
+- Keep `<ProjectName>/` pure Lean 4 (`module` files with normal `/-- ... -/` docstrings and **no** `VersoBlueprint` or `Blueprint.*` imports).
+- Attach compiled Lean declarations and/or informal dependency edges to Blueprint statements from `Blueprint/*AI.lean` using `blueprint_attach` (from `import PandocVerso`):
+  ```lean
+  blueprint_attach "def-even" (lean := Library.IsEven)
+  blueprint_attach "thm-even-add" (lean := [Library.isEven_add]) (uses := ["def-even"])
+  blueprint_attach "thm-future" (uses := ["thm-even-add"])
+  ```
+- Rely on project-wide `verso.blueprint.autoDeps` to infer dependencies from attached Lean declarations; add explicit `uses := [...]` or `proofUses := [...]` for unformalized nodes or informal dependencies not yet reflected in Lean.

@@ -19,7 +19,7 @@ description: Import the latest human AST release into Blueprint/ via sync.py and
 
 - **Unchanged statement labels & meaning**: Leave existing `*AI.lean` modules untouched.
 - **Added or modified statements**: Update `*AI.lean` notes or supplementary lemmas if needed. Do **not** edit `<ProjectName>/` Lean files in a `Sync` commit; record any formalization discrepancies as a brief note in the relevant `*AI.lean` (or commit message) for a follow-up `Refactor` or `Feat` commit.
-- **Renamed or deleted human documents/labels**: Rename or prune obsolete `*AI.lean` references and note any orphaned `@[blueprint]` attributes in `<ProjectName>/` for a follow-up `Refactor` commit.
+- **Renamed or deleted human documents/labels**: Rename or prune obsolete `*AI.lean` references and `blueprint_attach` bindings directly in `Blueprint/*AI.lean` (no edits to `<ProjectName>/` needed).
 
 ## Verify and Commit
 

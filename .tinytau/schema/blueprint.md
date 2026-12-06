@@ -24,7 +24,7 @@ The human repository (`human-repo` in [`.tinytau/config.yml`](/.tinytau/config.y
 - **Human-generated files (strictly read-only for AI)**:
   - Every `.lean` file under `Blueprint/` whose stem does **not** end with `AI` (e.g., `Blueprint/Topic.lean`, `Blueprint/Area1/Topic.lean`).
   - Everything under `Blueprint/Assets/`.
-  - These files are generated mechanically by `.tinytau/scripts/sync.py sync` using the `verso-blueprint.lua` writer locked in `.lake/packages/PandocVerso/` and verified byte-for-byte by `sync.py check`.
+  - These files are generated mechanically by `.tinytau/scripts/sync.py sync` using the `filters/verso-blueprint.lua` writer locked in `.lake/packages/PandocVerso/` and verified byte-for-byte by `sync.py check`.
 - **AI-maintained files**:
   - Companion and supplementary Verso modules under `Blueprint/` whose stem ends with `AI` (e.g., `Blueprint/TopicAI.lean`, `Blueprint/Foundations/ExtraAI.lean`).
   - Root `Blueprint.lean` (includes human modules, AI companion modules, `{blueprint_graph}`, and `{blueprint_summary}`).
