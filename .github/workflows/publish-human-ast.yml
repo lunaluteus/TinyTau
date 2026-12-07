@@ -2,6 +2,7 @@ name: Publish human blueprint AST
 on:
   push:
     branches: [human-blueprint]
+  workflow_dispatch:
 
 permissions: {}
 
