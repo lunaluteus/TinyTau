@@ -1,18 +1,24 @@
-name = "ExampleLibrary"
+name = "Library"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["ExampleLibrary"]
+defaultTargets = ["Library"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
-weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
+weak.verso.blueprint.project = "Library"
+weak.verso.blueprint.autoDeps = true
 
 [[require]]
 name = "TauCeti"
 scope = "TauCetiProject"
-rev = "v4.36.0"
+rev = "v4.37.0-rc1"
+
+[[require]]
+name = "PandocVerso"
+git = "https://github.com/sun123zxy/pandoc-verso.git"
+rev = "893216286699181b55f62e97a8f6cad99dfdfe90"
 
 [[cache.service]]
 name = "tauceti"
@@ -21,4 +27,8 @@ artifactEndpoint = "https://cache.taucetiproject.org/artifacts"
 revisionEndpoint = "https://cache.taucetiproject.org/revisions"
 
 [[lean_lib]]
-name = "ExampleLibrary"
+name = "Library"
+leanOptions = { weak.linter.mathlibStandardSet = true }
+
+[[lean_lib]]
+name = "Blueprint"

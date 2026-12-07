@@ -2,57 +2,46 @@
 
 TinyTau is a lightweight, out-of-the-box continuous Lean 4 formalization workflow for individual researchers to **progressively** formalize their mathematical research with minimal human intervention.
 
-See the Demo repository at [sun123zxy/TinyTauDemo](https://github.com/sun123zxy/TinyTauDemo).
-
 ## Philosophy
 
-Inspired by the [Tau Ceti](https://github.com/TauCetiProject/TauCeti) project, TinyTau also takes a roadmap-driven approach. The difference is:
+Inspired by the [Tau Ceti](https://github.com/TauCetiProject/TauCeti) project, TinyTau also takes a blueprint-driven approach. The difference is:
 
-- **We allow you to write your roadmap progressively.** Write your papers, lecture notes, and roadmaps at your own pace using the TinyTau roadmap schema. Let your AI agent maintain a **superset** of your work, progressively formalizing your mathematics in Lean 4. Human attention is not a bottleneck of the process.
+- **We allow you to write and update your blueprint progressively.** Write and revise your papers, lecture notes, and research drafts at your own pace in whatever Pandoc-compatible toolchain you prefer (LaTeX, Quarto, Markdown, …). Let your AI agent continuously sync and maintain a **superset** of your work, progressively formalizing your mathematics in Lean 4 as your writings evolve. Human attention is not a bottleneck of the process.
 
-- **We choose to be "tiny".** Instead of building heavy orchestration and multi-agent PR review pipelines, we trust your coding agent's ability to autonomously formalize your roadmap. A Sol-level AI agent should be able to handle this task.
+- **We choose to be "tiny".** Instead of building heavy orchestration and multi-agent PR review pipelines, we trust your coding agent's ability to autonomously formalize your blueprint. A Sol-level AI agent should be able to handle this task.
 
 ## What we provide
 
 In a nutshell, TinyTau provides:
 
-- **A flexible, human-first roadmap schema** to bridge the gap between informal human mathematical writings to relatively formal formalization blueprints.
+- **A flexible, human-first blueprint pipeline** bridging informal mathematical writings and formal Lean 4 blueprints.
 
-  We do not require you to write your roadmap in a specific style or format (though we recommend Pandoc's or Quarto's Markdown). AI maintains a **superset** of their work, addressing ambiguities, skipped prerequisites, and the proof DAG (Directed Acyclic Graph). The TinyTau schema links your writings to their formalization, allowing you to track the progress easily.
+  You keep writing in your preferred format without learning Verso or annotating Lean code inside your manuscripts. TinyTau mechanically syncs your upstream Pandoc AST releases into [VersoBlueprint](https://github.com/leanprover/verso-blueprint) via [pandoc-verso](https://github.com/sun123zxy/pandoc-verso), while your AI agent maintains a **superset** in `*AI.lean` files—resolving ambiguities, filling in skipped prerequisites, and attaching Lean declarations and dependencies via `blueprint_attach` (with `VersoBlueprint` inferring the proof DAG and formalization status directly from Lean 4).
 
-- **Basic prompt engineering** for a single powerful AI coding agent to autonomously formalize the blueprints progressively with minimal human intervention.
+- **Minimal prompt engineering** for a single powerful AI coding agent to autonomously formalize the blueprint progressively with minimal human intervention.
 
-  Including syncing with human-authored roadmap files, writing Lean 4 code, self-checking against quality rubrics, and bumping upstreams like Mathlib and Tau Ceti. Our prompts are minimal, so you can easily customize them to your own needs.
+  Including syncing with updated human-authored writings, writing pure Lean 4 `module` code, self-checking against quality rubrics, and bumping upstreams like Mathlib and Tau Ceti. Our prompts are minimal, so you can easily customize them to your own needs.
 
 ## A Glimpse of the File Structure
 
 The following shows a typical TinyTau repository structure. Indeed, this repository is itself a TinyTau template for your own project.
 
 ```sh
-.tinytau/                      # TinyTau schema, config, agent prompts, and quality guides
-.github/workflows/             # GitHub Actions CI workflow files
-roadmap/                       # Superset of human-authored roadmap files (TinyTau schema)
-  .tauwanted                   # Human-authored, read-only control file for formalization scope.
-                               # Similar to .gitignore, e.g. set `*.qmd` to include all `.qmd` files by default
-  area1/
-    topic.qmd                  # Human-authored
-    figure.png                 # Human-authored
-    topic-ai.qmd               # AI-maintained, refinement / formalization notes for `topic.qmd`
-    topic-ai.yml               # AI-maintained, planning dependencies and formalization status for `topic.qmd` & `topic-ai.qmd`
-    paper.pdf                  # Human-authored, a roadmap need not be a `qmd`
-    paper.yml                  # Human-authored, write `tinytau: true` to opt-in for formalization
-    paper-ai.qmd               # AI-maintained, possibly OCRed and parsed version of `paper.pdf` for formalization
-    paper-ai.yml               # AI-maintained, planning dependencies and formalization status for `paper-ai.qmd`
-    foundations/               # AI may freely create new directories
-      extra-ai.qmd             # AI-maintained supplementary theory for formalization
-      extra-ai.yml             # Planning dependencies and formalization status for extra-ai.qmd
-    _quarto.yml                # Quarto project config, for rendering and website generation
-  area2/                       # AI may freely create new directories
-    topic2-ai.qmd
-    topic2-ai.yml
+.tinytau/                      # TinyTau config, lockfile, sync script, schemas, guides, and prompts
+.github/workflows/ci.yml       # Continuous verification and VersoBlueprint deployment
+Blueprint/                     # Superset of human-authored blueprint files (VersoBlueprint)
+  Topic.lean                   # Human-authored document, synced from upstream AST (read-only for AI)
+  TopicAI.lean                 # AI-maintained, blueprint_attach bindings & formalization notes for `Topic.lean`
+  Area1/
+    Subtopic.lean              # Human-authored document (read-only for AI)
+    SubtopicAI.lean            # AI-maintained bindings & notes for `Subtopic.lean`
+  Foundations/                 # AI may freely create new directories
+    ExtraAI.lean               # Standalone AI-maintained supplementary theory
+Blueprint.lean                 # Top-level VersoBlueprint index
+BlueprintMain.lean             # VersoBlueprint generator entry point (used by `lake exe vbp build`)
+Library/                       # AI-maintained pure Lean 4 library
+Library.lean                   # Lean 4 entrypoint for your library
 AGENTS.md                      # Entry point for your AI agent
-YourLibrary/                   # AI-maintained Lean 4 library for your formalization project
-YourLibrary.lean               # Lean 4 entrypoint for your library
 lakefile.toml                  # Lean 4 config file (dependency versions, build targets, etc.)
 lake-manifest.json             # Lean 4 dependency lockfile
 lean-toolchain                 # Lean 4 version pinning
@@ -60,18 +49,18 @@ lean-toolchain                 # Lean 4 version pinning
 
 ## Install
 
-Create your own repository from this template, then clone it locally. Start your agent at the root directory, and ask it to guide you through the installation. You may also start manually from `AGENTS.md`.
+Create your own repository from this template, then clone it locally. Start your agent at the root directory, and ask it to guide you through `.tinytau/prompt/init.md` (or start manually from `AGENTS.md`).
 
-To let your agent work autonomously, you can use a `/goal` like
-
-```
-/goal Loop as a TinyTau worker. Read `.tinytau/prompt/worker.md` again and follow the instructions. Autonomously formalize the entire roadmap until no actionable tasks are available.
-```
-
-For more robustness, a supervisor agent (e.g. a ChatGPT Dot) can be used to monitor the progress and intervene when necessary. For example:
+To let your agent work autonomously, you can use a `/goal` like:
 
 ```
-Formalize the entire roadmap by supervising a TinyTau worker agent. Use Codex GPT 6.2 Sol Ultra. Don't do the work yourself: let your worker agent do the work. Your job is to monitor the progress, provide review / refactoring suggestions, and intervene when necessary.
+/goal Loop as a TinyTau worker. Read `.tinytau/prompt/worker.md` again and follow the instructions. Autonomously formalize the entire blueprint until no actionable tasks are available.
+```
+
+For more robustness, a supervisor agent can be used to monitor progress and intervene when necessary (see `.tinytau/prompt/supervisor.md`). For example:
+
+```
+/goal Supervise a TinyTau worker agent following `.tinytau/prompt/supervisor.md`. Do not write code yourself: spawn and monitor a persistent worker agent following `.tinytau/prompt/worker.md`, review its commits against the rubrics, give refactoring guidance, and intervene when it drifts.
 ```
 
 ## Update

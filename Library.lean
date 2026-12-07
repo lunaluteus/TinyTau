@@ -5,4 +5,4 @@ Authors: Your Name
 -/
 module
 
-public import ExampleLibrary.Test
+public import Library.Arithmetic

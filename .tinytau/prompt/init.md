@@ -9,49 +9,31 @@ First read [`README.md`](/README.md), [`.tinytau/config.yml`](/.tinytau/config.y
 
 ### Repository & Upstream Access
 
-- **Git & Checkout** *(Required)*: Run `git --version`, `git status`, and `git remote -v` to confirm Git works and check the local working tree. If `gh.auto-push` is `true` in [`.tinytau/config.yml`](/.tinytau/config.yml), also check whether the current branch has an upstream tracking branch (`git rev-parse --abbrev-ref --symbolic-full-name @{u}`).
-- **TinyTau Config** *(Required for `Sync`)*: Check whether [`.tinytau/config.yml`](/.tinytau/config.yml) still contains sample placeholders, and test upstream read access:
-
-  ```sh
-  git ls-remote https://github.com/<human-repo>.git <human-branch>
-  ```
-
-- **Upstream `TauCeti` Tags** *(Required when `bump: true`; Optional otherwise)*: If `bump` is `true` in [`.tinytau/config.yml`](/.tinytau/config.yml), check tag access:
-
-  ```sh
-  git ls-remote --tags --refs https://github.com/TauCetiProject/TauCeti.git "refs/tags/v*"
-  ```
+- **Git & Checkout** *(Required)*: Run `git --version`, `git status`, and `git remote -v`. If `gh.auto-push` is `true`, check for an upstream tracking branch (`git rev-parse --abbrev-ref --symbolic-full-name @{u}`).
+- **TinyTau Config** *(Required for `Sync`)*: Check whether [`.tinytau/config.yml`](/.tinytau/config.yml) still contains sample placeholders, and test upstream access (`git ls-remote https://github.com/<human-repo>.git <human-branch>`).
+- **Upstream `TauCeti` Tags** *(Required when `bump: true`)*: Check `git ls-remote --tags --refs https://github.com/TauCetiProject/TauCeti.git "refs/tags/v*"`.
 
 ### Local Toolchain
 
-- **Lean 4 & Lake** *(Required for `Fix`, `Bump`, `Refactor`, and `Feat`)*: Check `lean-toolchain`, `lakefile.toml` (or `lakefile.lean`), and `lake --version`. Also note if the project still uses a template library name.
-- **Search (`rg` / `grep`)** *(Recommended)*: Check `rg --version` or `grep --version` for fast searching across `roadmap/`, Mathlib, and Tau Ceti sources.
-- **`lean-lsp-mcp`** *(Optional)*: Check whether `lean-lsp-mcp` is available for fine-grained interactive Lean diagnostics and goal inspection.
-- **GitHub CLI (`gh`)** *(Optional)*: Check `gh --version` and `gh auth status`. Inform the user that `gh` is optional and enables the `gh.*` features in [`.tinytau/config.yml`](/.tinytau/config.yml) (`gh.fix-ci`, `gh.auto-push`, and `gh.push-min-interval`).
+- **Lean 4 & Lake** *(Required)*: Check `lean-toolchain`, `lakefile.toml`, and `lake --version`. Note if the project still uses the default `Library` name (optional to rename).
+- **Pandoc 3.x & Python 3** *(Required for `Sync` and `compare-human`)*: Check `pandoc --version` (3.14 recommended) and `python3 --version`.
+- **Search (`rg` / `grep`)** *(Recommended)*: Check `rg --version` or `grep --version`.
+- **`lean-lsp-mcp`** *(Optional)*: Check whether `lean-lsp-mcp` is available for interactive Lean diagnostics.
+- **GitHub CLI (`gh`)** *(Optional)*: Check `gh --version` and `gh auth status` (for `gh.*` automation and private `human-repo` access).
 
 ## Report Format
 
-Present the doctor results to the user in a concise summary table with columns:
+Present the doctor results in a concise table (`Item | Status | Necessity | Purpose`), summarizing any placeholders or missing tools.
 
-| Item | Status | Necessity | Purpose |
-| :--- | :--- | :--- | :--- |
+## Guided Setup
 
-Include a short note summarizing any placeholder configuration or missing tools, and clearly distinguish required tools from optional ones.
+Offer to help with:
 
-## Guided Setup & Environment Assistance
-
-After reporting the doctor summary, offer to help the user with any of the following setup steps:
-
-- **Install or Fix Missing Tools**: Give concise OS-specific setup instructions for missing required tools and any optional tools the user chooses to enable. Offer to re-run the affected check.
-
-- **Configure `.tinytau/config.yml`**: Guide the user through configuring [`.tinytau/config.yml`](/.tinytau/config.yml) and replacing its sample placeholders (and any matching placeholder headers in existing Lean files).
-
-- **Configure documentation & GitHub Pages settings**: Remind the user to enable GitHub Pages in their repository settings (**Settings → Pages → Build and deployment → Source: GitHub Actions**) so [TinyTau CI](/.github/workflows/ci.yml) can deploy the site on pushes to the main branch. Ask whether they want to adjust `gh.fix-ci`, `gh.auto-push`, or `gh.push-min-interval` (to check CI before work and throttle how often worker commits trigger Pages builds), or set `quarto-profile` (`--profile`) in [`.tinytau/config.yml`](/.tinytau/config.yml).
-
-- **Initialize the Lean Library**: If the Lake config still uses a template library name (or the user asks to rename the Lean library), ask for their desired UpperCamelCase library name `<ProjectName>`, then:
-
-  1. Update `name`, `defaultTargets`, and `[[lean_lib]] name` in `lakefile.toml` (or `lakefile.lean`).
-  2. Rename the root `.lean` file and library directory to `<ProjectName>.lean` and `<ProjectName>/`, updating all `import` paths accordingly.
-  3. **Initialize the Lean Toolchain**: `lake update` to refresh the Lean toolchain and dependencies. Then verify the renamed library per [`guide/check.md`](/.tinytau/guide/check.md).
-
-- **Offer to Run the First `Sync`**: If everything is settled, offer to run the first `Sync` to initialize the local `roadmap/` with the human-authored repository.
+1. **Install or Fix Missing Tools** (OS-specific instructions).
+2. **Configure `.tinytau/config.yml`** and remind the user to enable GitHub Pages (**Settings → Pages → Source: GitHub Actions**).
+3. **Initialize the Lean Library** *(optional if keeping `Library`)*:
+   - Ask for UpperCamelCase `<ProjectName>`.
+   - Update `name`, `defaultTargets`, `weak.verso.blueprint.project`, and `[[lean_lib]] name` in `lakefile.toml`.
+   - Rename `Library.lean` / `Library/` to `<ProjectName>.lean` / `<ProjectName>/` and update imports in `Blueprint.lean`.
+   - Run `lake update` (or `lake build`) and verify per [`guide/check.md`](/.tinytau/guide/check.md).
+4. **Offer to Run the First `Sync`** via `python3 .tinytau/scripts/sync.py sync` once an AST release exists on `human-repo`.
