@@ -60,7 +60,7 @@ To let your agent work autonomously, you can use a `/goal` like:
 For more robustness, a supervisor agent can be used to monitor progress and intervene when necessary (see `.tinytau/prompt/supervisor.md`). For example:
 
 ```
-/goal Supervise a TinyTau worker agent following `.tinytau/prompt/supervisor.md`. Do not write code yourself: spawn and monitor a persistent worker agent following `.tinytau/prompt/worker.md`, review its commits against the rubrics, give refactoring guidance, and intervene when it drifts.
+/goal Supervise a TinyTau worker agent following `.tinytau/prompt/supervisor.md`.
 ```
 
 ## Update
