@@ -6,13 +6,10 @@ description: How the supervisor audits worker commits against TinyTau rubrics an
 ## Procedure
 
 1. **Inspect Recent Activity**:
-   - Review recent worker commits (`git log -n 10 --stat` and targeted `git show <sha>`), `lake exe vbp query stats`, and CI status if available.
-   - Focus on substance rather than style nitpicks.
+   - Whenever new commits have landed since the last review, inspect their diffs (`git log -n 10 --stat` and `git show <sha>`), `lake exe vbp query stats`, and CI status if available. Do not stop at checking progress or CI logs without reading the diff.
 
-2. **Check Against [`guide/rubrics.md`](/.tinytau/guide/rubrics.md)**:
-   - **Correctness & Blueprint Faithfulness (`correctness`, `blueprint`)**: Do attached Lean statements faithfully match the human prose and reuse existing blueprint definitions without hidden strengthening/weakening or vacuous hypotheses?
-   - **Reuse & Duplication (`reuse`, `generality`)**: Are there duplicate helpers, local declarations already available in Mathlib/Tau Ceti, or `Sync`/`Bump` follow-ups waiting to be cleaned up?
-   - **Structure & API (`placement`, `api-design`, `proof-quality`)**: Are files, imports, namespaces, and public APIs organized cleanly and kept readable (no sprawling mega-files, no misplaced declarations, no fragile proof sprawl)?
+2. **Audit Against [`guide/rubrics.md`](/.tinytau/guide/rubrics.md)**:
+   - Evaluate the diffs against every applicable rubric in [`guide/rubrics.md`](/.tinytau/guide/rubrics.md) (correctness, blueprint integrity, reuse, scope, API design, placement, naming, documentation, and proof quality), including any follow-ups left by `Sync` or `Bump`.
 
 3. **Dispatch Concrete Feedback**:
    - If everything is solid, let the worker continue `Feat` uninterrupted.

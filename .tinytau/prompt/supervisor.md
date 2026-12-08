@@ -11,7 +11,7 @@ description: Supervise a persistent TinyTau worker agent without writing code di
 ## Core Responsibilities
 
 1. **Review & Refactor Guidance ([`supervisor/review.md`](./supervisor/review.md))**:
-   - Periodically inspect the worker's recent commits, diffs, and `lake exe vbp query stats` against [`guide/rubrics.md`](/.tinytau/guide/rubrics.md) and [`guide/check.md`](/.tinytau/guide/check.md).
+   - Whenever new worker commits appear (and periodically during long runs), **inspect the actual diffs** (`git show`) and `lake exe vbp query stats` against [`guide/rubrics.md`](/.tinytau/guide/rubrics.md) and [`guide/check.md`](/.tinytau/guide/check.md) before signing off or reporting progress—do not treat green CI or terminal activity alone as a review.
    - When concrete issues or technical debt accumulate (including follow-ups left by `Sync` or `Bump`), instruct the worker to run a scoped [`Refactor`](./worker/refactor.md) task with clear targets.
 2. **Drift & Rail-Guard Correction**:
    - Monitor the worker's trajectory and intervene promptly if it goes off-track—for example:
