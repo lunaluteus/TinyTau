@@ -22,9 +22,9 @@ Blueprint.lean          # Root VersoBlueprint index
 
 ## Lean Library Documentation
 
-- Keep `<ProjectName>/` pure Lean 4: use `module`, write normal `/-- ... -/` docstrings, and **never** import `VersoBlueprint`, `PandocVerso`, or `Blueprint.*`.
+- Keep `<ProjectName>/` pure, **self-contained** Lean 4: use `module`, write normal `/-- ... -/` docstrings, **never** import `VersoBlueprint`, `PandocVerso`, or `Blueprint.*`, and **do not back-reference the manuscript or Blueprint labels/section numbers** in Lean docstrings (alignment belongs in `Blueprint/*AI.lean`).
 - Begin every new file with the standard copyright and author header using `copyright-name` from [`.tinytau/config.yml`](/.tinytau/config.yml).
-- Begin substantive files with a `/-! ... -/` module docstring describing the mathematics covered and its purpose.
+- Begin substantive files with a `/-! ... -/` module docstring describing the mathematics covered and its purpose; keep formalization design notes (`## Design notes`) here rather than in `Blueprint/*AI.lean`.
 - Document public definitions, main theorems, non-obvious abbreviations, and exported instances whose purpose is unclear.
 
 ```lean
@@ -58,36 +58,51 @@ public theorem isEven_add {a b : ℤ} (ha : IsEven a) (hb : IsEven b) : IsEven (
 end Library
 ```
 
-## Connecting Declarations to the Blueprint
+## Authoring `*AI.lean` Modules
 
-- Attach Lean declarations and dependency edges to Blueprint labels from `*AI.lean` modules under `Blueprint/` via `blueprint_attach` (`import PandocVerso`).
-- Rely on project-wide `verso.blueprint.autoDeps` to infer `uses` / `proofUses` from attached Lean declarations; supply explicit `uses := [...]` or `proofUses := [...]` for unformalized nodes or informal dependencies not yet reflected in Lean.
-- When the human exposition needs intermediate stepping-stone lemmas (`:::lemma_ "lem-aux"`) or a missing informal proof (`:::proof "thm-main"`), add them in a `#doc (Manual)` block inside any `*AI.lean` module under `Blueprint/` (organized however best fits the project) and `{include}` that module in `Blueprint.lean`.
-- **AI Document Title Suffix**: Every `#doc (Manual)` title in a `*AI.lean` module must end with `" (AI)"` so human readers can immediately distinguish AI-generated pages from human-authored documents on the rendered Blueprint site:
-  - For a companion to a specific human document, use `<Original Document Title> (AI)`.
-  - For standalone/free-form AI documents, use `<Descriptive Title> (AI)`.
+- **Scope & Syntax**: `*AI.lean` modules contain only Blueprint bindings and optional Verso prose—never Lean definitions, theorems, or proofs (those belong in `<ProjectName>/`), and do not use `module`. See [`pandoc-verso`](https://github.com/sun123zxy/pandoc-verso/blob/main/docs/spec.md) for Verso/Blueprint markup and `blueprint_attach` syntax.
+- **Alignment Preamble (before `#doc`)**: Place `blueprint_attach` bindings, `Sync` leftover comments, and any brief working notes aligning Blueprint anchors with the Lean library **before** `#doc (Manual)`. Rely on project-wide `verso.blueprint.autoDeps` to infer `uses` / `proofUses` from attached Lean declarations; supply explicit `uses := [...]` or `proofUses := [...]` for unformalized nodes or informal dependencies not yet reflected in Lean. A binding-only `*AI.lean` ends here and is only `import`ed (not `{include}`d) in `Blueprint.lean`.
+- **Supplementary Prose (`#doc (Manual)`, optional)**:
+  - **Style**: Write `#doc` prose as **pure-math, human-readable exposition**—do not spill Lean or formalization implementation details into the text (keep formalization design notes in `<ProjectName>/` docstrings).
+  - **Content**: Provide formalization-oriented mathematical supplements to the human text: side notes, filled-in proof details or missing informal proofs, missing formalization anchors (e.g. unnumbered examples or claims), and prerequisite or stepping-stone theory needed to bridge to formalization.
+  - **Title Suffix & Inclusion**: Every `#doc (Manual)` title in a `*AI.lean` module must end with `" (AI)"` (`<Original Document Title> (AI)` for a companion to a human document, or `<Descriptive Title> (AI)` for a standalone note), and the module must be both `import`ed and `{include}`d in `Blueprint.lean`.
 
 ```lean
 -- Blueprint/ArithmeticAI.lean
+import VersoManual
 import VersoBlueprint
 import PandocVerso
 import Library.Arithmetic
 
--- Formalized declarations (`autoDeps` infers uses/proofUses from Lean)
+-- Alignment preamble: bindings and sync/working notes go before `#doc`.
 blueprint_attach "def-even" (lean := Library.IsEven)
 blueprint_attach "thm-even-add" (lean := Library.isEven_add)
+blueprint_attach "lem-even-double" (lean := Library.isEven_two_mul)
 
 -- Override dependencies or attach multiple declarations to one node:
 -- blueprint_attach "thm-main" (lean := [Library.main_a, Library.main_b])
---   (uses := ["def-even"]) (proofUses := ["lem-aux"]) (autoDeps := false)
+--   (uses := ["def-even"]) (proofUses := ["lem-even-double"]) (autoDeps := false)
 
--- Informal dependency edges for an unformalized node:
--- blueprint_attach "thm-future" (uses := ["thm-even-add"])
+-- Optional `#doc` block (omit for binding-only `*AI.lean` files):
+open Verso.Genre Verso.Genre.Manual Informal
+
+#doc (Manual) "Basic Arithmetic (AI)" =>
+
+The following auxiliary lemma supplies an intermediate step used in
+{bpref "thm-even-add"}[the closure theorem].
+
+:::lemma_ "lem-even-double"
+For every integer $`k`, the integer $`2k` is even.
+:::
+
+:::proof "lem-even-double"
+Immediate from the definition of parity.
+:::
 ```
 
 ## Root Blueprint Index
 
-`Blueprint.lean` must import all human-generated chapters and `*AI.lean` modules (so every `blueprint_attach` binding is registered in the environment), render `{blueprint_graph}` and `{blueprint_summary}`, and `{include}` the chapters in reading order:
+`Blueprint.lean` must `import` all human-generated chapters and `*AI.lean` modules (so every `blueprint_attach` binding is registered in the environment), render `{blueprint_graph}` and `{blueprint_summary}`, and `{include}` the human chapters plus every document-bearing `*AI.lean` module in reading order (do not `{include}` binding-only `*AI.lean` files):
 
 ```lean
 import Verso
@@ -107,4 +122,5 @@ open Verso.Genre Verso.Genre.Manual Informal
 {blueprint_summary}
 
 {include 0 Blueprint.Arithmetic}
+{include 0 Blueprint.ArithmeticAI}
 ```
