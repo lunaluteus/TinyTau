@@ -48,6 +48,7 @@ Keep edits under `Blueprint/` (and `.tinytau/sync.yml`) mathematically sound, pr
 - **AI Companion Modules (`*AI.lean`)**:
   - **No Unanchored Theory**: Every new `*AI.lean` file and AI-added Blueprint node must name the human target(s) or concrete formalization gap it serves.
   - **Soundness & Clarity**: Definitions, assumptions, and intermediate lemmas in `*AI.lean` must be mathematically sound, unambiguous, and consistent with both human prose and Lean code.
+  - **AI Document Titles**: Every `#doc (Manual)` title in a `*AI.lean` file must end with `" (AI)"` (`<Original Title> (AI)` for companions, `<Title> (AI)` for standalone AI documents) per [`schema/docs.md`](/.tinytau/schema/docs.md).
   - **Accurate Attachments**: Every `blueprint_attach` binding must faithfully match the informal statement for `"label"`, and `lake exe vbp check` must pass cleanly.
 
 ## Attribution (`attribution`)

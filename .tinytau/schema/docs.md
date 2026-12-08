@@ -63,6 +63,9 @@ end Library
 - Attach Lean declarations and dependency edges to Blueprint labels from `*AI.lean` modules under `Blueprint/` via `blueprint_attach` (`import PandocVerso`).
 - Rely on project-wide `verso.blueprint.autoDeps` to infer `uses` / `proofUses` from attached Lean declarations; supply explicit `uses := [...]` or `proofUses := [...]` for unformalized nodes or informal dependencies not yet reflected in Lean.
 - When the human exposition needs intermediate stepping-stone lemmas (`:::lemma_ "lem-aux"`) or a missing informal proof (`:::proof "thm-main"`), add them in a `#doc (Manual)` block inside any `*AI.lean` module under `Blueprint/` (organized however best fits the project) and `{include}` that module in `Blueprint.lean`.
+- **AI Document Title Suffix**: Every `#doc (Manual)` title in a `*AI.lean` module must end with `" (AI)"` so human readers can immediately distinguish AI-generated pages from human-authored documents on the rendered Blueprint site:
+  - For a companion to a specific human document, use `<Original Document Title> (AI)`.
+  - For standalone/free-form AI documents, use `<Descriptive Title> (AI)`.
 
 ```lean
 -- Blueprint/ArithmeticAI.lean
