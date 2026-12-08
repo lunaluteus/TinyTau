@@ -30,10 +30,10 @@ Present the doctor results in a concise table (`Item | Status | Necessity | Purp
 Offer to help with:
 
 1. **Install or Fix Missing Tools** (OS-specific instructions).
-2. **Configure `.tinytau/config.yml`** and remind the user to enable GitHub Pages (**Settings → Pages → Source: GitHub Actions**).
+2. **Configure `.tinytau/config.yml`** and remind the user to enable GitHub Pages (**Settings → Pages → Source: GitHub Actions**). If deploying from a non-default branch, also check the `github-pages` environment's deployment branch policy so the `Pages` CI job is allowed to deploy that branch.
 3. **Initialize the Lean Library** *(optional if keeping `Library`)*:
    - Ask for UpperCamelCase `<ProjectName>`.
    - Update `name`, `defaultTargets`, `weak.verso.blueprint.project`, and `[[lean_lib]] name` in `lakefile.toml`.
-   - Rename `Library.lean` / `Library/` to `<ProjectName>.lean` / `<ProjectName>/` and update imports in `Blueprint.lean`.
+   - Rename `Library.lean` / `Library/` to `<ProjectName>.lean` / `<ProjectName>/` and update imports in `Blueprint.lean`. Keep at least one non-empty declaration in the library root (do not leave it completely empty) so `lean-action`'s `axiom-audit` passes on the first push.
    - Run `lake update` (or `lake build`) and verify per [`guide/check.md`](/.tinytau/guide/check.md).
 4. **Offer to Run the First `Sync`** via `python3 .tinytau/scripts/sync.py sync` once an AST release exists on `human-repo`.
