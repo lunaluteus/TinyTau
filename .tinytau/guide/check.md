@@ -12,6 +12,12 @@ Changes must satisfy the checks enforced by [TinyTau CI](/.github/workflows/ci.y
 3. **No Custom Axioms or `native_decide`**: All declarations depend only on `propext`, `Classical.choice`, `Quot.sound`, and (when intentionally scaffolding statements) `sorryAx` (`axiom-audit-allow: "propext,Classical.choice,Quot.sound,sorryAx"`). Never introduce `native_decide` (`Lean.ofReduceBool`) or custom `axiom`s.
 4. **Blueprint Site Check** (when `Blueprint/` changes): `lake exe vbp build && lake exe vbp check` succeeds cleanly; remaining `sorry`s are tracked transparently in `lake exe vbp query stats` and the Blueprint site.
 
+### Resource & Memory Awareness
+
+Each Lean process importing Mathlib (or building VersoBlueprint) can consume several GiB of RAM. Before running builds—especially when using subagents—check available memory and swap (e.g. `free -h`, `nproc`) and budget concurrency accordingly:
+
+- Start conservatively while observing actual memory headroom (e.g. capping `LEAN_NUM_THREADS`, using targeted module builds during iteration, and avoiding overlapping heavy `lake build` / `vbp` runs on tight or zero-swap hosts), then scale concurrency up once stable—the goal is to maximize throughput without triggering OOM kills or host crashes.
+
 ## GitHub Actions CI
 
 [TinyTau CI](/.github/workflows/ci.yml) is the **only blocking CI workflow**. It runs on pushes to `main`/`master` and on pull requests:
