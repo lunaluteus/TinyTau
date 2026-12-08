@@ -1,106 +1,94 @@
 ---
 name: Formalization Quality Rubrics
-description: Reference quality standards for self-checking Lean 4 formalizations and blueprint updates before committing.
+description: Quality standards for Lean 4 formalizations and Blueprint updates.
 ---
 
-Use these rubrics as a self-check reference before committing `Fix`, `Feat`, `Refactor`, `Bump`, or `Sync` work.
+Use these rubrics for pre-commit self-checks and supervisor audits ([`supervisor/review.md`](/.tinytau/prompt/supervisor/review.md)). Passing [`guide/check.md`](/.tinytau/guide/check.md) verifies kernel soundness, not mathematical faithfulness or library quality.
 
-## Correctness and Faithfulness (`correctness`)
+## Integrity Rubrics (Blocking)
 
-Every new definition and theorem must faithfully capture the intended mathematics. Passing Lean verification ([`guide/check.md`](/.tinytau/guide/check.md)) guarantees valid, warning-free proofs using only standard axioms, not that a statement says what it should. Inspect every definition and statement adversarially: try to find a counterexample, vacuous case, or hidden narrowing.
+### Correctness and Faithfulness (`correctness`)
 
-- **No Mis-formalization**: Verify that the Lean statement matches `Blueprint/`. Check quantifiers, implication directions, edge cases (empty, zero, degenerate, characteristic `p`), and underlying objects.
-- **No Weakened Claims / Content in Hypotheses**: Do not make hypotheses too strong or smuggle real mathematical content into assumptions (e.g., a structure turning downstream theorems into fields rather than consequences).
-- **No Vacuity or Tautology**: Avoid statements that hold trivially, definitions defeq to `True` or to their own restatement, or definitions that shift difficulty elsewhere instead of discharging it.
-- **No Placeholders**: Never use `True` or any trivial stand-in in a signature or structure field.
-- **No Unexercised Predicates**: Every new `Prop`-valued definition, class, or hypothesis structure should have a consuming theorem or a nontrivial witness.
-- **No Over-Strong Assumptions**: Do not add typeclass or structural assumptions that narrow the claim beyond the Blueprint target—unless explicitly documented as a stepping-stone lemma in `*AI.lean` while leaving the main target unattached.
-- **No Faked Prerequisites**: If a target needs a missing prerequisite, formalize the real prerequisite first rather than assuming it, bundling it as a hypothesis, or substituting a weaker stand-in.
+Inspect every definition and theorem adversarially for counterexamples, vacuous cases, or hidden narrowing.
 
-## Reuse and Duplication (`reuse`)
+- **No Mis-formalization**: Match `Blueprint/` faithfully—check quantifiers, implication directions, edge cases (empty, zero, degenerate, characteristic `p`), and underlying objects.
+- **No Weakened Claims**: Do not over-strengthen hypotheses, smuggle theorems into structure fields, or weaken non-existence to `Nat.card α = 0` (which also holds when `α` is infinite; use `IsEmpty α` or `¬ P`).
+- **No Vacuity, Tautology, or Placeholders**: Avoid trivial statements, definitions defeq to `True` or their own restatement, and unexercised `Prop`-valued definitions/classes lacking a consumer or nontrivial witness.
+- **No Faked Prerequisites**: Formalize missing prerequisites rather than assuming or bundling them; if adding a narrower stepping-stone lemma in `*AI.lean`, leave the main target unattached.
 
-Reuse existing declarations from Mathlib, Tau Ceti, and the local project instead of reinventing or wrapping them unnecessarily.
+### Blueprint Integrity (`blueprint`)
 
-- **Direct Replacements**: Search Mathlib, Tau Ceti, and local modules before introducing a new declaration that duplicates existing mathematical content (up to renaming, definitional unfolding, symmetry/duality, or trivial bridging).
-- **Proof Plumbing**: In multi-line proofs, check whether standard steps (image/preimage, `Finsupp`, `Fin` case splits, etc.) already have named lemmas.
-- **Library Combinators**: Prefer existing library combinators over manually assembled definitions.
-- **No In-Repo Duplication**: Avoid `private` lemmas restating public ones up to defeq, composite lemmas already closed by `@[simp]`, and `∧`-bundles of existing lemmas. (Per-type restatements or specializations of generic lemmas are acceptable when they have genuine consumers.)
-- **No Compatibility Shims**: Do not keep compatibility-only aliases, wrapper declarations, forwarding modules, or deprecated shims.
+- **Ownership & Format**: Follow [`schema/docs.md`](/.tinytau/schema/docs.md) and [`schema/pandoc.md`](/.tinytau/schema/pandoc.md) (human files read-only outside `Sync`; `#doc (Manual)` titles in `*AI.lean` carry the `" (AI)"` suffix).
+- **No Unanchored Theory**: Every `*AI.lean` file and AI-added node must cite the human target(s) or concrete formalization gap it serves, with mathematically sound prose consistent with Lean.
+- **Complete Attachments**: Every `blueprint_attach` must cover all claims in `"label"` (attaching multiple declarations when needed).
 
-## Scope: Blueprint Fit and Single Topic (`scope`)
+### Reuse and Duplication (`reuse`)
 
-Keep each commit focused on a single coherent topic that belongs in the repository.
+- **Direct Replacements**: Search Mathlib, Tau Ceti, and local modules before introducing declarations that duplicate existing mathematics (up to renaming, unfolding, symmetry/duality, or trivial bridging).
+- **Proof Plumbing & Combinators**: Prefer existing combinators and named lemmas over manually re-proving routine steps.
+- **No In-Repo Duplication**: Avoid duplicate local helpers across files, `private` restatements of public lemmas up to defeq, composite lemmas already closed by `@[simp]`, and compatibility-only aliases or shims.
 
-- **Existing Code (`Refactor` mode)**: Refactoring, relocating, renaming, simplifying, re-proving, modestly generalizing, or fixing doc–code drift for existing material is in scope.
-- **Dependency Upgrades (`Bump` mode)**: Updating `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, and minimal compatibility fixes in `.lean` files is one coherent unit.
-- **No Unrequested Dependency Changes**: Outside `Bump` mode, do not add, remove, or modify Lean/Lake dependencies or toolchain pins (`lakefile.toml`, `lakefile.lean`, `lake-manifest.json`, `lean-toolchain`), and do not run `lake update`, unless explicitly instructed by the user.
-- **New Mathematical Material (`Feat` mode)**: New definitions, theorems, instances, or files must advance a specific `Blueprint/` target or provide a concrete, proximate prerequisite for one. Avoid speculative theory ("might be useful later") detached from the blueprint.
-- **Single Topic**: Do not bundle unrelated blueprint targets or mix opportunistic refactoring of unrelated areas with new feature work. Updating `*AI.lean` / `Blueprint.lean` alongside the Lean code for the same target counts as one coherent unit.
+### Scope (`scope`)
 
-## Blueprint Integrity and Soundness (`blueprint`)
+- **Blueprint Fit**: New mathematics (`Feat`) must advance a specific `Blueprint/` target or a proximate prerequisite; avoid speculative theory detached from the blueprint. Improving existing code (`Refactor`) is always in scope.
+- **Single Topic**: Keep each commit to one coherent topic (`Fix`, `Sync`, `Bump`, `Feat`, or `Refactor`); do not mix unrelated targets or opportunistic refactors into feature work. Updating `*AI.lean` / `Blueprint.lean` alongside the Lean code for the same target is one unit.
 
-Keep edits under `Blueprint/` (and `.tinytau/sync.yml`) mathematically sound, properly attributed, and consistent with the Lean codebase.
+### Attribution (`attribution`)
 
-- **Human File Protection**:
-  - Human-generated files under `Blueprint/` (all files except `*AI.lean`, per [`schema/pandoc.md`](/.tinytau/schema/pandoc.md)) are strictly read-only except during `Sync`. The [compare-human job](/.github/workflows/ci.yml) verifies byte-for-byte equality against the AST release locked in `.tinytau/sync.yml`.
-  - Never modify `.tinytau/sync.yml` or human-generated `Blueprint/` files outside `Sync`.
-  - Never edit `<ProjectName>/` Lean files in a `Sync` commit.
-- **AI Companion Modules (`*AI.lean`)**:
-  - **No Unanchored Theory**: Every new `*AI.lean` file and AI-added Blueprint node must name the human target(s) or concrete formalization gap it serves.
-  - **Soundness & Clarity**: Definitions, assumptions, and intermediate lemmas in `*AI.lean` must be mathematically sound, unambiguous, and consistent with both human prose and Lean code.
-  - **AI Document Titles**: Every `#doc (Manual)` title in a `*AI.lean` file must end with `" (AI)"` (`<Original Title> (AI)` for companions, `<Title> (AI)` for standalone AI documents) per [`schema/docs.md`](/.tinytau/schema/docs.md).
-  - **Accurate Attachments**: Every `blueprint_attach` binding must faithfully match the informal statement for `"label"`, and `lake exe vbp check` must pass cleanly.
+- **Credit Sources**: Credit vendored/adapted formalizations (Mathlib, Tau Ceti, external repos) and informal sources (papers, textbooks, blueprints, Zulip) whose theorem order, notation, or proof structure is followed. Do not add artificial citations for routine self-contained work.
 
-## Attribution (`attribution`)
+---
 
-Credit external formal and informal sources relied upon.
+## Engineering & Style Rubrics
 
-- **Formal Sources**: Credit vendored Mathlib or Tau Ceti material, copied or closely adapted formalizations, and central declarations a construction follows (routine Mathlib imports do not need special attribution).
-- **Informal Sources**: Credit papers, textbooks, blueprints, lecture notes, or Zulip discussions followed.
-- **No Source Laundering**: If the theorem order, notation, or proof structure closely mirrors an identifiable source, credit it even if no text was copied verbatim. Do not add artificial citations for routine, self-contained work.
+### Public API & Automation Surface (`api-design`)
 
-## Public API (`api-design`)
+- **Definitions & Visibility**: Weigh `def` (abstraction barrier), `abbrev` (transparent alias inheriting instances), and `structure` (named fields and extensionality) based on whether downstream code should see through the definition. Keep general infrastructure `public` in its canonical module and proof-internal helpers `private`, and weigh `@[expose]` carefully (avoid exposing unless consumers must unfold or compute with the definition).
+- **Typeclasses vs. Structures**: Weigh `class` against explicit `structure` (see [Baanen 2022](https://arxiv.org/abs/2202.01629) and [Mathlib Library Notes](https://leanprover-community.github.io/mathlib4_docs/notes.html)):
+  - Use `class` for canonical, synthesizable structure (hierarchies, `Prop`-valued mixins, or `FunLike`/`SetLike`-style interface classes over bundled structures), and explicit `structure` (or non-instance `def`) for bundled objects/morphisms or when multiple non-defeq structures can coexist on the same type.
+  - Prefer bundled `extends` inheritance to avoid exponential term-size blowup, except when the superclass has fewer parameters than the subclass (which creates dangerous instances with free metavariables—use an instance parameter or `outParam` instead).
+  - Ensure overlapping instances agree definitionally (forgetful inheritance, type tags, `Prop`-valued classes when data is unneeded, and `abbrev`/`@[reducible]` on instance-building helpers), and annotate extra input universes with `@[univ_out_params]`.
+  - Keep typeclass search fast and clean: order instance arguments left-to-right so fast-failing constraints come first, lower priority on blanket or slow-failing instances, use implicit `{}` rather than `[]` when an instance is already determined or non-canonical, avoid global `Fact` instances, and do not add proof-only `[Decidable ...]` assumptions to classical statements (use `classical` in proofs instead).
+- **Extensionality**: Avoid unconstrained free data in bundled structures; annotate core structures with `@[ext]` / `@[grind ext]` where appropriate, preferring partially-applied `ext` lemmas (e.g. `f.comp of = g.comp of → f = g`) when chaining extensionality helps.
+- **Automation Annotations (`simp` / `grind`)**: Design lemma sets deliberately for proof automation, respecting the difference between `simp` (normal-form rewriting) and `grind` (congruence closure and case splitting) per the [Lean `grind` annotation guideline](https://lean-lang.org/doc/reference/latest/The--grind--tactic/Annotating-Libraries-for--grind/): annotate clean interface lemmas rather than raw unfoldings that bloat or degrade automation, avoid overlapping redundant annotations, and avoid global `@[simp]` lemmas with weak discrimination-tree keys that trigger failing typeclass searches across unrelated terms (use `scoped simp` or adjusted priority instead).
+- **Elaboration-Friendly Statements**: Formulate property/composition lemmas so Lean's left-to-right elaborator infers functions cleanly (e.g. generalize point arguments over an arbitrary domain `X` for dot notation, and provide `comp_of_eq`-style `P g y → P f x → f x = y → P (g ∘ f) x` variants where needed).
 
-Keep the public interface clean, extensional, and practical for downstream use within this repository.
+### Generality (`generality`)
 
-- **Appropriate Visibility**: General, standalone infrastructure should be public in its canonical module rather than hidden as `private`; genuine proof-internal helpers should stay `private`. Avoid `@[expose]` unless consumers need to unfold or compute with the definition.
-- **Usable Characteristic API**: Provide enough basic lemmas (introduction/elimination, `@[simp]`/`@[grind]` where helpful) so downstream code does not have to unfold definitions. Do not over-engineer exhaustive Mathlib-style API coverage if project consumers do not need it.
-- **Extensionality**: Bundled definitions must not carry unconstrained free data that breaks `@[ext]` or equality reasoning.
+- **No Unused Hypotheses**: Drop assumptions that are unused, implied by other hypotheses, or contradicted by a nearby more general theorem.
+- **General-First Factoring**: Prove the general statement first and derive special cases rather than duplicating proofs, while avoiding speculative over-abstraction.
 
-## Generality (`generality`)
+### Placement, Layering, and Imports (`placement`)
 
-Write statements at a practical level of generality for reuse within this repository.
+- **Canonical Home**: Place each declaration in the module matching its topic and dependency level (never hide a misplaced declaration with `private`). When relocating, update all imports and delete the old module in the same commit.
+- **`Defs` / `Basic` / Topic Layering**: For non-trivial topics, separate lightweight definitions/instances (`Defs.lean`), core API lemmas (`Basic.lean`), and focused topic files (`Canonical.lean`, `Split.lean`, …). Group sibling files sharing a subject prefix (`Foo.lean` + `FooBar.lean`) under a `Foo/` directory.
+- **Minimal, Grouped `module` Imports**: Follow Mathlib layout (`module`, blank line, `public import`s, blank line, private `import`s; `meta` imports first within each group). Remove unused imports and avoid broad `import Mathlib` / `import Mathlib.Tactic`.
 
-- **No Unused Hypotheses**: Remove assumptions that are unused or contradicted by a more general nearby theorem.
-- **General-First Factoring**: Prove the general statement first and derive special cases from it, rather than duplicating proofs across special cases.
-- **Balanced Abstraction**: Avoid both speculative over-abstraction (parameters with no consumer or blueprint need) and premature Mathlib-level over-generalization that stalls research progress.
+### Naming and Notation (`naming`)
 
-## Placement and Imports (`placement`)
+Follow [Mathlib naming conventions](https://mathlib.org/contribute/naming.html):
 
-Place declarations in canonical modules and keep imports clean.
+- **Casing & Spelling**: American English in declaration names; `UpperCamelCase` for files, `Type`s, `Prop`s, structures, classes, and inductives; `lowerCamelCase` for values and `Type`-valued functions; `snake_case` for theorems/proofs.
+- **Accuracy & Dot Notation**: Name lemmas after their conclusion (never overclaiming, e.g. `_iff` for one-way or `_eq` for `≤`). Place declarations taking an existing type first in that type's namespace for dot notation. Keep notation minimal and `scoped`.
 
-- **Canonical Module Home**: Place each declaration in the Lean file whose topic, abstraction level, and dependencies match it. Do not put blueprint-specific declarations in generic files, and do not hide misplaced declarations with `private`.
-- **Clean Relocations**: Moving a declaration or module must update all in-repo imports in the same commit (no forwarding modules or `deprecated_module` shims).
-- **Minimal Imports**: Remove unused imports and avoid broad `import Mathlib` where specific module imports suffice.
+### Documentation (`documentation`)
 
-## Naming and Notation (`naming`)
+Follow [`schema/docs.md`](/.tinytau/schema/docs.md) for required headers and docstrings:
 
-Keep names and notation clear, accurate, and consistent with Lean/Mathlib conventions.
+- **Mathematical "Why" & `## Design notes`**: Keep module docstrings mathematical (not PR-process or coordination narrative). In core foundational modules (`Defs.lean`, `Basic.lean`), include a brief `## Design notes` recording non-obvious representation choices and library-wide automation conventions so later commits stay consistent.
+- **Honesty**: Describe the mathematical object or result, not the proof script, and never overclaim beyond the Lean statement.
 
-- **Clarity & Consistency**: Names should match adjacent project declarations and describe the **conclusion**, not the proof method.
-- **No Overclaiming**: A name must not promise more than the statement proves (e.g., `…_iff` for a one-way implication, or `…_eq` for `≤`).
-- **Dot Notation**: Declarations whose first explicit argument is an existing Lean or Mathlib type should live in that type's namespace so `x.foo` resolves cleanly.
-- **Notation**: Introduce notation sparingly, make it `scoped`, and follow Mathlib precedent and precedence.
+### Proof Quality (`proof-quality`)
 
-## Documentation (`documentation`)
+- **Automation First**: Prefer `grind`, `simp`, `omega`, `ring`, `abel`, `linarith` over brittle chains of named-lemma rewrites.
+- **No Undocumented Defeq Hacks**: Avoid `change` / `show` without a comment explaining why; prefer explicit lemmas or `convert`, and avoid unfolding-heavy `simpa`.
+- **Factoring**: Extract substantial or repeated reasoning into helpers; split long proofs (> ~30–50 lines) into preliminary lemmas or add brief structural comments.
 
-Write accurate, concise docstrings and comments in Lean files and follow [`schema/docs.md`](/.tinytau/schema/docs.md). Describe the mathematical object or statement. Keep docstrings up to date and avoid overclaiming.
+### Lean / Mathlib Code Style (`style`)
 
-## Proof Quality (`proof-quality`)
+Follow [Mathlib style guidelines](https://mathlib.org/contribute/style.html):
 
-Keep proofs maintainable and readable.
-
-- **Automation First**: Prefer robust automation (`grind`, `simp`, `omega`) over brittle chains of named-lemma rewrites.
-- **Explicit Defeq Manipulation**: Avoid `change` or `show` without a comment explaining why the goal cannot be closed directly; prefer explicit lemmas over accidental definitional equality across wrappers or coercions.
-- **Avoid Fragile `simpa`**: Watch for `simpa` calls that close non-obvious goals via heavy unfolding.
-- **Structure & Factoring**: Extract substantial or repeated reasoning into reusable helper lemmas while keeping genuine one-offs inline. Split long proofs (> ~50 lines) into preliminary lemmas or include brief structural comments.
+- **Line Length**: Keep lines within 100 characters.
+- **Statement Shape**: Put hypotheses left of `:` when immediately introduced (pattern-matching excepted). Prefer separate hypotheses `(hP : P) (hQ : Q)` over `(hPQ : P ∧ Q)`, and separate lemmas over `Q ∧ R` return types (a `private` conjunction helper is fine to avoid duplicating a proof).
+- **Syntax & Layout**: Space after binders; use `fun x ↦ ...` (never `λ`) and `(· + 1)` for simple lambdas; align `calc` relations and use `·` bullets for multi-goal branches.
+- **No Guard Bypasses**: Do not add `set_option maxHeartbeats`, `set_option hygiene false`, or disable linters without a documented, exceptional justification.
