@@ -57,10 +57,11 @@ Inspect every definition and theorem adversarially for counterexamples, vacuous 
 ### Generality (`generality`)
 
 - **No Unused Hypotheses**: Drop assumptions that are unused, implied by other hypotheses, or contradicted by a nearby more general theorem.
-- **General-First Factoring**: Prove the general statement first and derive special cases rather than duplicating proofs, while avoiding speculative over-abstraction.
+- **General-First Factoring**: State and prove general mathematical facts needed by the blueprint in their natural upstream-ready generality (rather than hardcoding the paper's special cases), and derive paper-specific corollaries from them—while avoiding speculative over-abstraction.
 
 ### Placement, Layering, and Imports (`placement`)
 
+- **`ForTauCeti/` vs. Paper-Specific Code**: Place general, upstreamable mathematical infrastructure (reusable definitions, instances, and theorems that belong in Mathlib or Tau Ceti) under `<ProjectName>/ForTauCeti/`, written in natural upstream-ready generality and Mathlib-compatible namespaces with no paper-specific assumptions or notation. Build paper-specific constructions, case splits, and blueprint targets separately outside `ForTauCeti/`.
 - **Canonical Home**: Place each declaration in the module matching its topic and dependency level (never hide a misplaced declaration with `private`). When relocating, update all imports and delete the old module in the same commit.
 - **`Defs` / `Basic` / Topic Layering**: For non-trivial topics, separate lightweight definitions/instances (`Defs.lean`), core API lemmas (`Basic.lean`), and focused topic files (`Canonical.lean`, `Split.lean`, …). Group sibling files sharing a subject prefix (`Foo.lean` + `FooBar.lean`) under a `Foo/` directory.
 - **Minimal, Grouped `module` Imports**: Follow Mathlib layout (`module`, blank line, `public import`s, blank line, private `import`s; `meta` imports first within each group). Remove unused imports and avoid broad `import Mathlib` / `import Mathlib.Tactic`.

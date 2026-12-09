@@ -13,5 +13,5 @@ description: How the supervisor audits worker commits against TinyTau rubrics an
 
 3. **Dispatch Concrete Feedback**:
    - If everything is solid, let the worker continue `Feat` uninterrupted.
-   - If cleanup is warranted, send the worker **one** cohesive, prioritized [`Refactor`](../worker/refactor.md) directive naming the exact files/declarations and desired outcome (e.g. which duplicate to remove, which statement to realign, or how to split/reorganize a module).
+   - If cleanup is warranted, send the worker **one** cohesive, prioritized [`Refactor`](../worker/refactor.md) directive naming the exact files/declarations and desired outcome (e.g. which duplicate to remove, which statement to realign, which general infrastructure to generalize and extract into `<ProjectName>/ForTauCeti/`, or how to split/reorganize a module).
    - If a commit introduced a correctness or rubric violation (e.g. mis-formalized statement, undisciplined `sorry`, or broken blueprint fidelity), prioritize fixing that before further `Feat` work.
