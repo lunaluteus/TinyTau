@@ -18,7 +18,7 @@ rev = "v4.37.0-rc1"
 [[require]]
 name = "PandocVerso"
 git = "https://github.com/sun123zxy/pandoc-verso.git"
-rev = "2c5ce3a89a477e20c3724ccc187480dfec9dd542"
+rev = "a08644582cb0f1b82a3f622b4ac9c49d516f9177"
 
 [[cache.service]]
 name = "tauceti"
