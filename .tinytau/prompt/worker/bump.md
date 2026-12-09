@@ -25,6 +25,6 @@ Adopt a newer compatible `TauCeti` release (`<latest-upstream-tag>`, stable or `
 
 3. **Adapt & Verify Build First**:
    - Run `lake build` and fix minimal breaking changes in `<ProjectName>/` and `Blueprint/` (`*AI.lean` / `Blueprint.lean`).
-   - Mark any newly redundant local declarations or temporary glue layers with `TODO` comments in `<ProjectName>/` (or the relevant `*AI.lean`) so [`Resolve`](./resolve.md) cleans them up next.
+   - Mark any newly redundant local declarations or temporary glue layers with `TODO:` comments in `<ProjectName>/` (or the relevant `*AI.lean`) so [`Resolve`](./resolve.md) cleans them up next.
 
 4. **Verify & Commit**: Follow [`worker.md`](../worker.md#committing-work).

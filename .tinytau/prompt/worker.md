@@ -33,7 +33,7 @@ Read `bump` from [`.tinytau/config.yml`](/.tinytau/config.yml). If `true`, query
 
 ### [Resolve](./worker/resolve.md)
 
-Search `Blueprint/` (`*AI.lean`) and `<ProjectName>/` for `TODO` comments left by `Sync` or `Bump` (e.g. `rg 'TODO' Blueprint/ <ProjectName>/`). If any exist, trigger `Resolve` before starting new `Feat` work.
+Search `Blueprint/` (`*AI.lean`) and `<ProjectName>/` for `TODO:` comments left by `Sync` or `Bump` (e.g. `rg 'TODO:' Blueprint/ <ProjectName>/`). If any exist, trigger `Resolve` before starting new `Feat` work.
 
 ### [Feat](./worker/feat.md)
 
