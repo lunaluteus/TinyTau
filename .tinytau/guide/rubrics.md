@@ -32,7 +32,7 @@ Inspect every definition and theorem adversarially for counterexamples, vacuous 
 ### Scope (`scope`)
 
 - **Blueprint Fit**: New mathematics (`Feat`) must advance a specific `Blueprint/` target or a proximate prerequisite; avoid speculative theory detached from the blueprint. Resolving `Sync`/`Bump` leftovers (`Resolve`) and supervisor-directed code improvements (`refactor`) are always in scope.
-- **Single Topic**: Keep each commit to one coherent topic (`Fix`, `Sync`, `Bump`, `Resolve`, `Feat`, or supervisor-directed `refactor`); do not mix unrelated targets or opportunistic refactors into feature work. Updating `*AI.lean` / `Blueprint.lean` alongside the Lean code for the same target is one unit. Reserve `-- TODO:` markers in `Blueprint/` and `<ProjectName>/` for concrete `Sync`/`Bump` leftovers consumed by `Resolve`.
+- **Single Topic**: Keep each commit to one coherent topic (`Fix`, `Sync`, `Bump`, `Resolve`, `Feat`, or supervisor-directed `refactor`); do not mix unrelated targets or opportunistic refactors into feature work. Updating `*AI.lean` / `Blueprint.lean` alongside the Lean code for the same target is one unit. Reserve `TODO` comments in `Blueprint/` and `<ProjectName>/` for concrete `Sync`/`Bump` leftovers consumed by `Resolve`.
 
 ### Attribution (`attribution`)
 
