@@ -20,20 +20,20 @@ Each Lean process importing Mathlib (or building VersoBlueprint) can consume sev
 
 ## GitHub Actions CI
 
-[TinyTau CI](/.github/workflows/ci.yml) is the **only blocking CI workflow**. It runs on pushes to `main`/`master` and on pull requests:
+[TinyTau CI](/.github/workflows/ci.yml) is the **only blocking CI workflow**. It runs on pushes to the branches configured under `on.push.branches` and on pull requests:
 
 - **`compare-human`** runs `python3 .tinytau/scripts/sync.py check` to verify `Blueprint/` human-generated files against the AST release locked in [`.tinytau/sync.yml`](/.tinytau/sync.yml).
 - **`lean`** (`needs: compare-human`) runs `lean-action` (`lake build` + `axiom-audit`). It completes independently of site generation so code verification reports immediately.
-- **`blueprint`** (`needs: lean`, push only) runs `lake exe vbp build` and `lake exe vbp check`, then uploads `_out/site/html-multi`.
-- **`pages`** (`needs: blueprint`) deploys the Blueprint site to GitHub Pages.
-- **`add-tag`** (`needs: lean`, non-blocking) tags Lean toolchain updates.
+- **`blueprint`** (`needs: lean`) runs `lake exe vbp build` and `lake exe vbp check`, and uploads `_out/site/html-multi` on pushes.
+- **`pages`** (`needs: blueprint`, push only) deploys the Blueprint site to GitHub Pages.
+- **`add-tag`** (`needs: lean`, push only, non-blocking) tags Lean toolchain updates.
 
 ## Checking CI Status
 
-Query recent [TinyTau CI](/.github/workflows/ci.yml) runs on the current branch (`<branch>`):
+Query recent [TinyTau CI](/.github/workflows/ci.yml) runs on the current branch (`--branch` with `workflowName` filtering works even when `.github/workflows/ci.yml` only exists on a non-default branch):
 
 ```sh
-gh run list --workflow ci.yml --branch <branch> --limit 10 --json databaseId,status,conclusion,createdAt,headSha,url
+gh run list --branch "$(git branch --show-current)" --limit 10 --json databaseId,workflowName,status,conclusion,createdAt,headSha,url --jq '[.[] | select(.workflowName == "TinyTau CI")]'
 ```
 
 - **Failing (blocking)**: The latest run has `status: completed` and a failing `conclusion` (`failure`, `timed_out`, or `startup_failure`). This blocks new work and triggers `Fix` mode.
