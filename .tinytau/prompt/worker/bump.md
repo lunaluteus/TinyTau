@@ -5,7 +5,7 @@ description: Upgrade upstream TauCeti, VersoBlueprint, and PandocVerso dependenc
 
 ## Goal
 
-Adopt a newer compatible `TauCeti` release (`<latest-upstream-tag>`, stable or `-rc<n>`)—or newer compatible `VersoBlueprint` / `PandocVerso` revisions on the current toolchain—rapidly and cleanly. Prioritize passing [`guide/check.md`](/.tinytau/guide/check.md) first; defer larger cleanups or deduplications of newly redundant local code to follow-up refactor commits.
+Adopt a newer compatible `TauCeti` release (`<latest-upstream-tag>`, stable or `-rc<n>`)—or newer compatible `VersoBlueprint` / `PandocVerso` revisions on the current toolchain—rapidly and cleanly. Prioritize passing [`guide/check.md`](/.tinytau/guide/check.md) first; defer larger cleanups—such as replacing local code absorbed into Mathlib/Tau Ceti or dropping temporary glue layers—to follow-up [`Resolve`](./resolve.md) commits via `-- TODO: ...` markers.
 
 ## Procedure
 
@@ -25,6 +25,6 @@ Adopt a newer compatible `TauCeti` release (`<latest-upstream-tag>`, stable or `
 
 3. **Adapt & Verify Build First**:
    - Run `lake build` and fix minimal breaking changes in `<ProjectName>/` and `Blueprint/` (`*AI.lean` / `Blueprint.lean`).
-   - Record any newly redundant local code in the commit message (or a brief note in the relevant `*AI.lean`) for a follow-up refactor commit.
+   - Mark any newly redundant local declarations or temporary glue layers with `-- TODO: ...` comments in `<ProjectName>/` (or the relevant `*AI.lean`) so [`Resolve`](./resolve.md) cleans them up next.
 
 4. **Verify & Commit**: Follow [`worker.md`](../worker.md#committing-work).

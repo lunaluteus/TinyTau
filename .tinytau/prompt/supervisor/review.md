@@ -9,7 +9,7 @@ description: How the supervisor audits worker commits against TinyTau rubrics an
    - Whenever new commits have landed since the last review, inspect their diffs (`git log -n 10 --stat` and `git show <sha>`), `lake exe vbp query stats`, and CI status if available. Do not stop at checking progress or CI logs without reading the diff.
 
 2. **Audit Against [`guide/rubrics.md`](/.tinytau/guide/rubrics.md)**:
-   - Evaluate the diffs against every applicable rubric in [`guide/rubrics.md`](/.tinytau/guide/rubrics.md) (correctness, blueprint integrity, reuse, scope, API design, placement, naming, documentation, and proof quality), including any follow-ups left by `Sync` or `Bump`.
+   - Evaluate the diffs against every applicable rubric in [`guide/rubrics.md`](/.tinytau/guide/rubrics.md) (correctness, blueprint integrity, reuse, scope, API design, placement, naming, documentation, and proof quality), and verify that any `Sync`/`Bump` `-- TODO:` leftovers are being cleanly drained.
 
 3. **Dispatch Concrete Feedback**:
    - If everything is solid, let the worker continue `Feat` uninterrupted.

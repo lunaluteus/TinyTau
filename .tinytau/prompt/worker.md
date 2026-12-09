@@ -31,6 +31,10 @@ Read `bump` from [`.tinytau/config.yml`](/.tinytau/config.yml). If `true`, query
 - a strictly newer `TauCeti` tag (stable or RC) exists whose `lean-toolchain` is also supported by `VersoBlueprint` and `PandocVerso`; or
 - `VersoBlueprint` or `PandocVerso` has a newer compatible revision on the current `lean-toolchain` line that provides needed features or fixes.
 
+### [Resolve](./worker/resolve.md)
+
+Search `Blueprint/` (`*AI.lean`) and `<ProjectName>/` for `-- TODO:` markers left by `Sync` or `Bump` (e.g. `rg -- '-- TODO:' Blueprint/ <ProjectName>/`). If any exist, trigger `Resolve` before starting new `Feat` work.
+
 ### [Feat](./worker/feat.md)
 
 Use `lake exe vbp query` per [`guide/blueprint.md`](/.tinytau/guide/blueprint.md) (`stats` → `work-queue` / `prose-backlog` → `frontier <label>`) to pick the highest-leverage actionable target—either formalizing a ready prose-only node or completing a `sorry` proof whose prerequisites are ready.
@@ -39,15 +43,16 @@ If none apply, flush any due local commits per [Automatic Pushes](#automatic-pus
 
 ## Committing Work
 
-For each task in `Fix`, `Sync`, `Bump`, `Feat`, or a supervisor/human-directed refactor:
+For each task in `Fix`, `Sync`, `Bump`, `Resolve`, `Feat`, or a supervisor/human-directed refactor:
 
 1. **Self-Check**: Verify your changes against [`guide/rubrics.md`](/.tinytau/guide/rubrics.md) and [`guide/check.md`](/.tinytau/guide/check.md).
 2. **Stage & Commit**: Commit one coherent task at a time using Conventional Commits (`<type>(<optional scope>): <description>`), lowercase, no trailing period:
    - `fix(topic): resolve Lean build failure`
-   - `feat(topic#thm-main): formalize main theorem`
-   - `refactor(topic): deduplicate helper lemmas`
    - `sync: import upstream AST <short-human-commit-sha>`
    - `bump: update TauCeti to <latest-upstream-tag>`
+   - `resolve(topic): realign statement after upstream sync`
+   - `feat(topic#thm-main): formalize main theorem`
+   - `refactor(topic): deduplicate helper lemmas` *(supervisor- or human-directed)*
 3. **Push (If Due)**: Follow [Automatic Pushes](#automatic-pushes).
 
 ## Automatic Pushes
