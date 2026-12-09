@@ -32,15 +32,12 @@ Offer to help with:
 
 1. **Install or Fix Missing Tools** (OS-specific instructions).
 2. **Configure `.tinytau/config.yml`, CI, & GitHub Pages**:
-   - Fill in [`.tinytau/config.yml`](/.tinytau/config.yml) placeholders.
+   - Fill in [`.tinytau/config.yml`](/.tinytau/config.yml) placeholders; re-check whether `ast-<sha>` / `ast.tar.gz` exists on `human-repo`, and if missing, point the user to [`schema/pandoc.md`](/.tinytau/schema/pandoc.md) and the AST publishing guide in [`README.md`](/README.md).
    - If the current working branch is not listed under `on.push.branches` in [`.github/workflows/ci.yml`](/.github/workflows/ci.yml), ask the user whether to update `on.push.branches` to include it (do not modify `ci.yml` silently).
    - Remind the user to enable GitHub Pages (**Settings → Pages → Source: GitHub Actions**). If deploying from a non-default branch, also check the `github-pages` environment's deployment branch policy so the `Pages` CI job is allowed to deploy that branch.
-3. **Set Up Upstream AST Publishing** *(re-check after updating `config.yml`; if `ast-<sha>` / `ast.tar.gz` is missing on `human-repo`)*:
-   - Point the user to [`schema/pandoc.md`](/.tinytau/schema/pandoc.md) and the AST publishing guide in [`README.md`](/README.md).
-   - If `human-repo` is the **same repository** as the current checkout, offer to set up the AST publishing CI workflow on `human-branch` (ask the user first — do not set it up or modify `human-branch` silently).
-4. **Initialize the Lean Library** *(optional if keeping `Library`)*:
+3. **Initialize the Lean Library** *(optional if keeping `Library`)*:
    - Ask for UpperCamelCase `<ProjectName>`.
    - Update `name`, `defaultTargets`, `weak.verso.blueprint.project`, and `[[lean_lib]] name` in `lakefile.toml`.
    - Rename `Library.lean` / `Library/` to `<ProjectName>.lean` / `<ProjectName>/` and update imports in `Blueprint.lean`. Keep at least one non-empty declaration in the library root (do not leave it completely empty) so `lean-action`'s `axiom-audit` passes on the first push.
    - Run `lake update` (or `lake build`) and verify per [`guide/check.md`](/.tinytau/guide/check.md).
-5. **Offer to Run the First `Sync`** via `python3 .tinytau/scripts/sync.py sync` once an AST release exists on `human-repo`.
+4. **Offer to Run the First `Sync`** via `python3 .tinytau/scripts/sync.py sync` once an AST release exists on `human-repo`.
