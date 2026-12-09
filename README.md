@@ -40,6 +40,8 @@ Blueprint/                     # Superset of human-authored blueprint files (Ver
 Blueprint.lean                 # Top-level VersoBlueprint index
 BlueprintMain.lean             # VersoBlueprint generator entry point (used by `lake exe vbp build`)
 Library/                       # AI-maintained pure Lean 4 library
+  ForTauCeti/                  # General, upstreamable infrastructure (Mathlib / Tau Ceti style)
+  ...                          # Paper-specific Lean 4 modules
 Library.lean                   # Lean 4 entrypoint for your library
 AGENTS.md                      # Entry point for your AI agent
 lakefile.toml                  # Lean 4 config file (dependency versions, build targets, etc.)
