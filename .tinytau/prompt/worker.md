@@ -35,15 +35,11 @@ Read `bump` from [`.tinytau/config.yml`](/.tinytau/config.yml). If `true`, query
 
 Use `lake exe vbp query` per [`guide/blueprint.md`](/.tinytau/guide/blueprint.md) (`stats` → `work-queue` / `prose-backlog` → `frontier <label>`) to pick the highest-leverage actionable target—either formalizing a ready prose-only node or completing a `sorry` proof whose prerequisites are ready.
 
-### [Refactor](./worker/refactor.md)
-
-Execute `Refactor` when directed by the supervisor or human (e.g., review feedback or explicit cleanup tasks), or as a fallback when no actionable `Feat` target is currently available and concrete cleanup remains (such as `Sync`/`Bump` follow-ups, duplicate/unused code, or doc–code drift).
-
 If none apply, flush any due local commits per [Automatic Pushes](#automatic-pushes) and report that no actionable task is currently available.
 
 ## Committing Work
 
-For each task in `Fix`, `Sync`, `Bump`, `Refactor`, or `Feat`:
+For each task in `Fix`, `Sync`, `Bump`, `Feat`, or a supervisor/human-directed refactor:
 
 1. **Self-Check**: Verify your changes against [`guide/rubrics.md`](/.tinytau/guide/rubrics.md) and [`guide/check.md`](/.tinytau/guide/check.md).
 2. **Stage & Commit**: Commit one coherent task at a time using Conventional Commits (`<type>(<optional scope>): <description>`), lowercase, no trailing period:

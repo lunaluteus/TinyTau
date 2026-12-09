@@ -31,8 +31,8 @@ Inspect every definition and theorem adversarially for counterexamples, vacuous 
 
 ### Scope (`scope`)
 
-- **Blueprint Fit**: New mathematics (`Feat`) must advance a specific `Blueprint/` target or a proximate prerequisite; avoid speculative theory detached from the blueprint. Improving existing code (`Refactor`) is always in scope.
-- **Single Topic**: Keep each commit to one coherent topic (`Fix`, `Sync`, `Bump`, `Feat`, or `Refactor`); do not mix unrelated targets or opportunistic refactors into feature work. Updating `*AI.lean` / `Blueprint.lean` alongside the Lean code for the same target is one unit.
+- **Blueprint Fit**: New mathematics (`Feat`) must advance a specific `Blueprint/` target or a proximate prerequisite; avoid speculative theory detached from the blueprint. Improving existing code (refactor) is always in scope.
+- **Single Topic**: Keep each commit to one coherent topic (`Fix`, `Sync`, `Bump`, `Feat`, or refactor); do not mix unrelated targets or opportunistic refactors into feature work. Updating `*AI.lean` / `Blueprint.lean` alongside the Lean code for the same target is one unit.
 
 ### Attribution (`attribution`)
 
