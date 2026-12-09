@@ -49,6 +49,18 @@ lean-toolchain                 # Lean 4 version pinning
 
 ## Install
 
+### Publish AST releases from your human repository
+
+TinyTau consumes pre-built Pandoc JSON AST releases rather than rendering your manuscript inside the Lean repository. This decouples your writing toolchain (LaTeX, Quarto, Markdown, custom macros, bibliographies, …) from the Lean CI environment, and pins each sync to an immutable commit (`ast-<sha>`) and archive checksum for reproducible checks.
+
+To set up publishing in your human repository:
+
+- Follow the release contract in [`.tinytau/schema/pandoc.md`](.tinytau/schema/pandoc.md).
+- Refer to the minimal working GitHub Actions example on the [`human-blueprint`](https://github.com/sun123zxy/TinyTau/tree/human-blueprint) branch ([`.github/workflows/publish-human-ast.yml`](https://github.com/sun123zxy/TinyTau/blob/human-blueprint/.github/workflows/publish-human-ast.yml)).
+- **Shortcut:** hand `.tinytau/schema/pandoc.md` and that example workflow to your coding agent in your manuscript repository and ask it to write the CI workflow for your build setup.
+
+### Initialize your TinyTau repository
+
 Create your own repository from this template, then clone it locally. Start your agent at the root directory, and ask it to guide you through `.tinytau/prompt/init.md` (or start manually from `AGENTS.md`).
 
 To let your agent work autonomously, you can use a `/goal` like:
