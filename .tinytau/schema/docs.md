@@ -7,12 +7,14 @@ description: Contract and annotated examples for organizing Library/, Blueprint/
 
 - **Human-generated files (strictly read-only for AI)**: every file under `Blueprint/` except `.lean` files whose stem ends with `AI` (synced mechanically per [`schema/pandoc.md`](/.tinytau/schema/pandoc.md)).
 - **AI-maintained blueprint files**: any `.lean` modules under `Blueprint/` whose stem ends with `AI` (at any depth), plus the root `Blueprint.lean`. Organize them freely as needed—there is no required directory mirror or fixed naming hierarchy beyond the `*AI.lean` suffix.
-- **AI-maintained Lean library**: `<ProjectName>/` and `<ProjectName>.lean`, organized freely into modules and subdirectories as fits the mathematics.
+- **AI-maintained Lean library**: `<ProjectName>/` and `<ProjectName>.lean`, separating general upstreamable infrastructure under `<ProjectName>/ForTauCeti/` from paper-specific modules outside it (see [`guide/rubrics.md`](/.tinytau/guide/rubrics.md)).
 
 Illustrative minimal layout:
 
 ```text
 <ProjectName>/
+  ForTauCeti/           # Upstreamable infrastructure
+    ...
   Arithmetic.lean       # Pure Lean 4 `module` (no VersoBlueprint / Blueprint imports)
 Blueprint/
   Arithmetic.lean       # Synced from upstream AST (read-only for AI)
@@ -61,7 +63,7 @@ end Library
 ## Authoring `*AI.lean` Modules
 
 - **Scope & Syntax**: `*AI.lean` modules contain only Blueprint bindings and optional Verso prose—never Lean definitions, theorems, or proofs (those belong in `<ProjectName>/`), and do not use `module`. See [`pandoc-verso`](https://github.com/sun123zxy/pandoc-verso/blob/main/docs/spec.md) for Verso/Blueprint markup and `blueprint_attach` syntax.
-- **Alignment Preamble (before `#doc`)**: Place `blueprint_attach` bindings, `Sync` leftover comments, and any brief working notes aligning Blueprint anchors with the Lean library **before** `#doc (Manual)`. Rely on project-wide `verso.blueprint.autoDeps` to infer `uses` / `proofUses` from attached Lean declarations; supply explicit `uses := [...]` or `proofUses := [...]` for unformalized nodes or informal dependencies not yet reflected in Lean. A binding-only `*AI.lean` ends here and is only `import`ed (not `{include}`d) in `Blueprint.lean`.
+- **Alignment Preamble (before `#doc`)**: Place `blueprint_attach` bindings, `Sync`/`Bump` `TODO:` leftover comments, and any brief working notes aligning Blueprint anchors with the Lean library **before** `#doc (Manual)`. Rely on project-wide `verso.blueprint.autoDeps` to infer `uses` / `proofUses` from attached Lean declarations; supply explicit `uses := [...]` or `proofUses := [...]` for unformalized nodes or informal dependencies not yet reflected in Lean. A binding-only `*AI.lean` ends here and is only `import`ed (not `{include}`d) in `Blueprint.lean`.
 - **Supplementary Prose (`#doc (Manual)`, optional)**:
   - **Style**: Write `#doc` prose as **pure-math, human-readable exposition**—do not spill Lean or formalization implementation details into the text (keep formalization design notes in `<ProjectName>/` docstrings).
   - **Content**: Provide formalization-oriented mathematical supplements to the human text: side notes, filled-in proof details or missing informal proofs, missing formalization anchors (e.g. unnumbered examples or claims), and prerequisite or stepping-stone theory needed to bridge to formalization.

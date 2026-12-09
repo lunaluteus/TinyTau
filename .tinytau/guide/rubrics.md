@@ -31,8 +31,8 @@ Inspect every definition and theorem adversarially for counterexamples, vacuous 
 
 ### Scope (`scope`)
 
-- **Blueprint Fit**: New mathematics (`Feat`) must advance a specific `Blueprint/` target or a proximate prerequisite; avoid speculative theory detached from the blueprint. Improving existing code (`Refactor`) is always in scope.
-- **Single Topic**: Keep each commit to one coherent topic (`Fix`, `Sync`, `Bump`, `Feat`, or `Refactor`); do not mix unrelated targets or opportunistic refactors into feature work. Updating `*AI.lean` / `Blueprint.lean` alongside the Lean code for the same target is one unit.
+- **Blueprint Fit**: New mathematics (`Feat`) must advance a specific `Blueprint/` target or a proximate prerequisite; avoid speculative theory detached from the blueprint. Resolving `Sync`/`Bump` leftovers (`Resolve`) and supervisor-directed code improvements (`refactor`) are always in scope.
+- **Single Topic**: Keep each commit to one coherent topic (`Fix`, `Sync`, `Bump`, `Resolve`, `Feat`, or supervisor-directed `refactor`); do not mix unrelated targets or opportunistic refactors into feature work. Updating `*AI.lean` / `Blueprint.lean` alongside the Lean code for the same target is one unit. Reserve `TODO:` comments in `Blueprint/` and `<ProjectName>/` for concrete `Sync`/`Bump` leftovers consumed by `Resolve`.
 
 ### Attribution (`attribution`)
 
@@ -61,6 +61,7 @@ Inspect every definition and theorem adversarially for counterexamples, vacuous 
 
 ### Placement, Layering, and Imports (`placement`)
 
+- **`ForTauCeti/` vs. Paper-Specific Code**: Place general, upstreamable mathematical infrastructure (definitions, instances, and theorems suitable for Mathlib or Tau Ceti) under `<ProjectName>/ForTauCeti/`, stated in natural upstream-ready generality and Mathlib-compatible namespaces with no paper-specific assumptions or notation. Build paper-specific constructions, case splits, and blueprint targets separately outside `ForTauCeti/`.
 - **Canonical Home**: Place each declaration in the module matching its topic and dependency level (never hide a misplaced declaration with `private`). When relocating, update all imports and delete the old module in the same commit.
 - **`Defs` / `Basic` / Topic Layering**: For non-trivial topics, separate lightweight definitions/instances (`Defs.lean`), core API lemmas (`Basic.lean`), and focused topic files (`Canonical.lean`, `Split.lean`, …). Group sibling files sharing a subject prefix (`Foo.lean` + `FooBar.lean`) under a `Foo/` directory.
 - **Minimal, Grouped `module` Imports**: Follow Mathlib layout (`module`, blank line, `public import`s, blank line, private `import`s; `meta` imports first within each group). Remove unused imports and avoid broad `import Mathlib` / `import Mathlib.Tactic`.
