@@ -5,7 +5,7 @@ description: Upgrade upstream TauCeti, VersoBlueprint, and PandocVerso dependenc
 
 ## Goal
 
-Adopt a newer compatible `TauCeti` release (`<latest-upstream-tag>`, stable or `-rc<n>`)—or newer compatible `VersoBlueprint` / `PandocVerso` revisions on the current toolchain—rapidly and cleanly. Prioritize passing [`guide/check.md`](/.tinytau/guide/check.md) first; defer larger cleanups—such as replacing local code absorbed into Mathlib/Tau Ceti or dropping temporary glue layers—to follow-up [`Resolve`](./resolve.md) commits via `-- TODO: ...` markers.
+Adopt a newer compatible `TauCeti` release (`<latest-upstream-tag>`, stable or `-rc<n>`)—or newer compatible `VersoBlueprint` / `PandocVerso` revisions on the current toolchain—rapidly and cleanly. Prioritize passing [`guide/check.md`](/.tinytau/guide/check.md) first and defer larger cleanups to [`Resolve`](./resolve.md).
 
 ## Procedure
 

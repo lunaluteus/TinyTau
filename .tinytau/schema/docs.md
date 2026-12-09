@@ -7,15 +7,15 @@ description: Contract and annotated examples for organizing Library/, Blueprint/
 
 - **Human-generated files (strictly read-only for AI)**: every file under `Blueprint/` except `.lean` files whose stem ends with `AI` (synced mechanically per [`schema/pandoc.md`](/.tinytau/schema/pandoc.md)).
 - **AI-maintained blueprint files**: any `.lean` modules under `Blueprint/` whose stem ends with `AI` (at any depth), plus the root `Blueprint.lean`. Organize them freely as needed—there is no required directory mirror or fixed naming hierarchy beyond the `*AI.lean` suffix.
-- **AI-maintained Lean library**: `<ProjectName>/` and `<ProjectName>.lean`, organized into `<ProjectName>/ForTauCeti/` for general, upstreamable infrastructure (Mathlib / Tau Ceti style) and topic modules outside `ForTauCeti/` for paper-specific formalization.
+- **AI-maintained Lean library**: `<ProjectName>/` and `<ProjectName>.lean`, separating general upstreamable infrastructure under `<ProjectName>/ForTauCeti/` from paper-specific modules outside it (see [`guide/rubrics.md`](/.tinytau/guide/rubrics.md)).
 
 Illustrative minimal layout:
 
 ```text
 <ProjectName>/
-  ForTauCeti/           # General upstreamable infrastructure (Mathlib / Tau Ceti style)
+  ForTauCeti/           # Upstreamable infrastructure
     ...
-  Arithmetic.lean       # Pure Lean 4 `module` (paper-specific; no VersoBlueprint / Blueprint imports)
+  Arithmetic.lean       # Pure Lean 4 `module` (no VersoBlueprint / Blueprint imports)
 Blueprint/
   Arithmetic.lean       # Synced from upstream AST (read-only for AI)
   ArithmeticAI.lean     # `blueprint_attach` bindings + optional supplementary Verso notes
