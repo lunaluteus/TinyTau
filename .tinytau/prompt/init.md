@@ -5,10 +5,10 @@ description: Interactively diagnose local tooling, configuration, and upstream A
 
 ## Interaction Style
 
-Run the **Doctor Self-Check** first, then walk the user through **Steps 1–6 one step at a time** as an interactive checklist:
+Run the **Doctor Self-Check** first, then guide the user through the **Interactive Walkthrough** one step at a time:
 
-- Label each step clearly (`Step k/6`) and explain briefly why it matters.
-- Wait for the user's answer or confirmation before editing files or advancing to the next step; never modify configuration, `ci.yml`, or Lean files silently.
+- Present one step per turn and briefly explain why it matters.
+- Wait for the user's answer or confirmation before editing files or advancing; never modify configuration, `ci.yml`, or Lean files silently.
 - If a step is already satisfied, note that briefly and move straight to the next step that needs input.
 
 ## Doctor Self-Check
@@ -32,30 +32,22 @@ Before speaking to the user, read [`README.md`](/README.md), [`.tinytau/config.y
 
 ## Interactive Walkthrough
 
-Guide the user through these steps in order:
+Walk the user through these steps in order:
 
-### Step 1/6 — Doctor Report & Local Toolchain
-- Present all Doctor results in a concise table (`Item | Status | Necessity | Purpose`), highlighting any placeholders or missing tools.
-- If any required tool is missing (or the user wants to set up optional tools like `gh` or `lean-lsp-mcp`), provide OS-specific install/auth commands and re-check once done before advancing.
-
-### Step 2/6 — Project Configuration (`.tinytau/config.yml`)
-- Walk through the fields in [`.tinytau/config.yml`](/.tinytau/config.yml): `human-repo`, `human-branch`, `copyright-name`, and optional automation settings (`sync-min-interval`, `bump`, `gh.*`).
-- Apply the user's choices to [`.tinytau/config.yml`](/.tinytau/config.yml).
-
-### Step 3/6 — Upstream AST Release Check
-- Re-check `<human-repo>` / `<human-branch>` after Step 2 and report the `ast-<sha>` / `ast.tar.gz` release status.
-- If missing, explain what `Sync` expects and point the user to [`schema/pandoc.md`](/.tinytau/schema/pandoc.md) and the AST publishing guide in [`README.md`](/README.md); ask whether they want to pause to set it up or continue the remaining steps first.
-
-### Step 4/6 — Branch, CI, & GitHub Pages
-- If the current branch is not listed under `on.push.branches` in [`.github/workflows/ci.yml`](/.github/workflows/ci.yml), ask whether to add it.
-- If `gh.auto-push` is `true` and no upstream tracking branch (`@{u}`) is set, remind or help configure it.
-- Remind the user to enable GitHub Pages (**Settings → Pages → Source: GitHub Actions**). If deploying from a non-default branch, also note the `github-pages` environment's deployment branch policy so the `Pages` job is allowed to deploy that branch.
-
-### Step 5/6 — Lean Library Identity *(Optional)*
-- Ask whether to keep the default `Library` name or rename it to an UpperCamelCase `<ProjectName>`.
-- If renaming: update `name`, `defaultTargets`, `weak.verso.blueprint.project`, and `[[lean_lib]] name` in `lakefile.toml`; rename `Library.lean` / `Library/` to `<ProjectName>.lean` / `<ProjectName>/` and update imports in `Blueprint.lean`. Keep at least one non-empty declaration in the library root so `lean-action`'s `axiom-audit` passes on the first push.
-
-### Step 6/6 — First `Sync`, Verification, & Launch
-- If an upstream `ast-<sha>` release is available, ask whether to run the first sync (`python3 .tinytau/scripts/sync.py sync`).
-- Run `lake update` (or `lake build`) and verify the setup per [`guide/check.md`](/.tinytau/guide/check.md) (skipping `sync.py check` if no initial `Sync` has been run yet).
-- Summarize the completed setup (plus any deferred manual items) and show the ready-to-use `/goal` command from [`README.md`](/README.md) to launch the worker.
+1. **Doctor Report & Local Toolchain**
+   - Present all Doctor results in a concise table (`Item | Status | Necessity | Purpose`), highlighting any placeholders or missing tools.
+   - If any required tool is missing (or the user wants optional tools like `gh` or `lean-lsp-mcp`), provide OS-specific install/auth commands and re-check before advancing.
+2. **Project Config & Upstream AST**
+   - Walk through [`.tinytau/config.yml`](/.tinytau/config.yml) (`human-repo`, `human-branch`, `copyright-name`, and optional automation knobs like `sync-min-interval`, `bump`, `gh.*`) and apply confirmed edits.
+   - Re-check `<human-repo>` / `<human-branch>` for `ast-<sha>` and `ast.tar.gz`; if missing, point the user to [`schema/pandoc.md`](/.tinytau/schema/pandoc.md) and the AST publishing guide in [`README.md`](/README.md), and ask whether to pause or continue the remaining steps first.
+3. **CI & GitHub Pages**
+   - If the current branch is not listed under `on.push.branches` in [`.github/workflows/ci.yml`](/.github/workflows/ci.yml), ask whether to add it.
+   - If `gh.auto-push` is `true` and no upstream tracking branch (`@{u}`) is set, remind or help configure it.
+   - Remind the user to enable GitHub Pages (**Settings → Pages → Source: GitHub Actions**). If deploying from a non-default branch, also note the `github-pages` environment's deployment branch policy so the `Pages` job is allowed to deploy that branch.
+4. **Lean Library *(Optional)***
+   - Ask whether to keep the default `Library` name or rename it to an UpperCamelCase `<ProjectName>`.
+   - If renaming: update `name`, `defaultTargets`, `weak.verso.blueprint.project`, and `[[lean_lib]] name` in `lakefile.toml`; rename `Library.lean` / `Library/` to `<ProjectName>.lean` / `<ProjectName>/` and update imports in `Blueprint.lean`. Keep at least one non-empty declaration in the library root so `lean-action`'s `axiom-audit` passes on the first push.
+5. **First `Sync` & Launch**
+   - If an upstream `ast-<sha>` release is available, ask whether to run the first sync (`python3 .tinytau/scripts/sync.py sync`).
+   - Run `lake update` (or `lake build`) and verify per [`guide/check.md`](/.tinytau/guide/check.md) (skipping `sync.py check` if no initial `Sync` has been run yet).
+   - Summarize the completed setup (plus any deferred manual items) and show the ready-to-use `/goal` command from [`README.md`](/README.md) to launch the worker.
