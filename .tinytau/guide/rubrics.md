@@ -24,6 +24,7 @@ Inspect every definition and theorem adversarially for counterexamples, vacuous 
 
 ### Reuse and Duplication (`reuse`)
 
+- **Upstream-First Definitions**: Build on canonical Mathlib and Tau Ceti definitions, structures, and typeclasses instead of rolling parallel custom types that cut off access to upstream lemmas and automation; only introduce a new definition when no upstream object captures the mathematics cleanly (and bridge back to upstream types where possible).
 - **Direct Replacements**: Search Mathlib, Tau Ceti, and local modules before introducing declarations that duplicate existing mathematics (up to renaming, unfolding, symmetry/duality, or trivial bridging).
 - **Proof Plumbing & Combinators**: Prefer existing combinators and named lemmas over manually re-proving routine steps.
 - **No In-Repo Duplication**: Avoid duplicate local helpers across files, `private` restatements of public lemmas up to defeq, composite lemmas already closed by `@[simp]`, and compatibility-only aliases or shims.
