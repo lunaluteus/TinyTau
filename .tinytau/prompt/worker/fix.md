@@ -11,6 +11,6 @@ description: Diagnose and resolve the latest failed CI run on the current branch
    - **`lean` failure**: Fix compilation errors, warnings (`--wfail`), or non-standard axioms (`axiom-audit`).
    - **`blueprint` or `pages` failure**: Identify the root cause:
      - Network/transient failure: ignore and continue to the next actionable mode.
-     - Configuration issue (`lakefile.toml`, `.tinytau/config.yml`): report to the human and do not modify config files without instruction.
+     - Configuration issue (`lakefile.toml`, `.tinytau/config.yml`, `.github/workflows/ci.yml`, or GitHub's `github-pages` deployment branch policy): report to the human and do not modify config files without instruction.
      - Blueprint/Lean issue (broken `{bpref}` / `{ref}`, duplicate labels, invalid `*AI.lean` syntax): fix it cleanly.
 3. **Verify & Commit**: Follow [`worker.md`](../worker.md#committing-work).

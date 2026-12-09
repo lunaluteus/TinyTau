@@ -332,9 +332,11 @@ def cmd_sync(args: argparse.Namespace) -> None:
             ast_sha = "sha256:" + hashlib.sha256(raw).hexdigest()
         else:
             repo = cfg.get("human-repo")
-            branch = cfg.get("human-branch") or "master"
+            branch = cfg.get("human-branch")
             if not repo:
                 raise SyncError("human-repo is not configured in .tinytau/config.yml")
+            if not branch and not args.sha:
+                raise SyncError("human-branch is not configured in .tinytau/config.yml")
             sha = args.sha or resolve_branch_sha(repo, branch)
             ast_sha = download_release_tarball(repo, sha, tarball)
 

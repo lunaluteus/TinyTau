@@ -58,7 +58,7 @@ For each task in `Fix`, `Sync`, `Bump`, `Refactor`, or `Feat`:
 
 Read `gh.auto-push` and `gh.push-min-interval` from [`.tinytau/config.yml`](/.tinytau/config.yml):
 
-- If `gh.auto-push` is `false` (or unset), if there are no unpushed commits, if `gh` is unavailable/unauthenticated, or if `HEAD` is detached, keep commits local.
+- If `gh.auto-push` is `false` (or unset), if `HEAD` is detached or has no upstream tracking branch (`@{u}`), if there are no unpushed commits, or if `gh` is unavailable/unauthenticated, keep commits local.
 - Otherwise inspect recent CI runs per [`guide/check.md`](/.tinytau/guide/check.md#checking-ci-status):
   1. **Bypass throttle on CI failure**: If the task just committed was `Fix`, or the latest run is failing, push immediately (`git push`, never force-push).
   2. **Wait for active CI**: Otherwise, if any listed run is active, wait and keep commits local.

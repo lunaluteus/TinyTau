@@ -9,7 +9,7 @@ First read [`README.md`](/README.md), [`.tinytau/config.yml`](/.tinytau/config.y
 
 ### Repository & Upstream Access
 
-- **Git & Checkout** *(Required)*: Run `git --version`, `git status`, and `git remote -v`. If `gh.auto-push` is `true`, check for an upstream tracking branch (`git rev-parse --abbrev-ref --symbolic-full-name @{u}`).
+- **Git & Checkout** *(Required)*: Run `git --version`, `git status`, `git branch --show-current`, and `git remote -v`. Check whether the current branch is listed under `on.push.branches` in [`.github/workflows/ci.yml`](/.github/workflows/ci.yml), and if `gh.auto-push` is `true`, check for an upstream tracking branch (`git rev-parse --abbrev-ref --symbolic-full-name @{u}`).
 - **TinyTau Config** *(Required for `Sync`)*: Check whether [`.tinytau/config.yml`](/.tinytau/config.yml) still contains sample placeholders, and test upstream access (`git ls-remote https://github.com/<human-repo>.git <human-branch>`).
 - **Upstream `TauCeti` Tags** *(Required when `bump: true`)*: Check `git ls-remote --tags --refs https://github.com/TauCetiProject/TauCeti.git "refs/tags/v*"`.
 
@@ -30,7 +30,10 @@ Present the doctor results in a concise table (`Item | Status | Necessity | Purp
 Offer to help with:
 
 1. **Install or Fix Missing Tools** (OS-specific instructions).
-2. **Configure `.tinytau/config.yml`** and remind the user to enable GitHub Pages (**Settings → Pages → Source: GitHub Actions**). If deploying from a non-default branch, also check the `github-pages` environment's deployment branch policy so the `Pages` CI job is allowed to deploy that branch.
+2. **Configure `.tinytau/config.yml`, CI, & GitHub Pages**:
+   - Fill in [`.tinytau/config.yml`](/.tinytau/config.yml) placeholders.
+   - If the current working branch is not listed under `on.push.branches` in [`.github/workflows/ci.yml`](/.github/workflows/ci.yml), update `on.push.branches` to match the working branch.
+   - Remind the user to enable GitHub Pages (**Settings → Pages → Source: GitHub Actions**). If deploying from a non-default branch, also check the `github-pages` environment's deployment branch policy so the `Pages` CI job is allowed to deploy that branch.
 3. **Initialize the Lean Library** *(optional if keeping `Library`)*:
    - Ask for UpperCamelCase `<ProjectName>`.
    - Update `name`, `defaultTargets`, `weak.verso.blueprint.project`, and `[[lean_lib]] name` in `lakefile.toml`.
