@@ -32,7 +32,7 @@ Offer to help with:
 1. **Install or Fix Missing Tools** (OS-specific instructions).
 2. **Configure `.tinytau/config.yml`, CI, & GitHub Pages**:
    - Fill in [`.tinytau/config.yml`](/.tinytau/config.yml) placeholders.
-   - If the current working branch is not listed under `on.push.branches` in [`.github/workflows/ci.yml`](/.github/workflows/ci.yml), update `on.push.branches` to match the working branch.
+   - If the current working branch is not listed under `on.push.branches` in [`.github/workflows/ci.yml`](/.github/workflows/ci.yml), ask the user whether to update `on.push.branches` to include it (do not modify `ci.yml` silently).
    - Remind the user to enable GitHub Pages (**Settings → Pages → Source: GitHub Actions**). If deploying from a non-default branch, also check the `github-pages` environment's deployment branch policy so the `Pages` CI job is allowed to deploy that branch.
 3. **Initialize the Lean Library** *(optional if keeping `Library`)*:
    - Ask for UpperCamelCase `<ProjectName>`.
