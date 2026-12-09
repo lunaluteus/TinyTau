@@ -29,6 +29,10 @@ jobs:
     needs: compare-human
     runs-on: ubuntu-24.04
     steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
       - uses: actions/checkout@v5
       - uses: leanprover/lean-action@v1
         with:
@@ -42,17 +46,21 @@ jobs:
     outputs:
       site-artifact: ${{ steps.site-artifact.outcome }}
     steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
       - uses: actions/checkout@v5
-      - uses: leanprover/lean-action@v1
-        with:
-          build: 'false'
-          use-github-cache: 'false'
       - uses: actions/cache@v4
         with:
           path: .lake
           key: blueprint-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}
           restore-keys: |
             blueprint-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+      - uses: leanprover/lean-action@v1
+        with:
+          build: 'false'
+          use-github-cache: 'false'
       - name: Build and verify Blueprint site
         run: |
           lake exe vbp build
