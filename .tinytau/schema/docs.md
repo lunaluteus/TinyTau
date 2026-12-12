@@ -67,7 +67,7 @@ end Library
 - **Supplementary Prose (`#doc (Manual)`, optional)**:
   - **Style**: Write `#doc` prose as **pure-math, human-readable exposition**—do not spill Lean or formalization implementation details into the text (keep formalization design notes in `<ProjectName>/` docstrings).
   - **Content**: Supplements may include side notes, proof details, missing informal proofs, anchors for unnumbered examples or claims, and prerequisite or stepping-stone theory.
-  - **`# Errata` (optional)**: Each entry identifies the affected manuscript node or section, describes the error, and gives the corrected mathematics. Code comments alone are insufficient.
+  - **`# Errata` (optional)**: Each entry identifies the affected manuscript node or section, describes the error, and gives the corrected mathematics. Do not write errata in code comments.
   - **Title Suffix & Inclusion**: Every `#doc (Manual)` title in a `*AI.lean` module must end with `" (AI)"` (`<Original Document Title> (AI)` for a companion to a human document, or `<Descriptive Title> (AI)` for a standalone note), and the module must be both `import`ed and `{include}`d in `Blueprint.lean`.
 
 ```lean
