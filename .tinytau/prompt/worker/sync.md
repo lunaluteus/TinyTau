@@ -23,6 +23,7 @@ Inspect `git diff Blueprint/` for all changed human statements and labels:
 - **Modified statements whose mathematical meaning changed**: Do **not** edit `<ProjectName>/` Lean files in a `Sync` commit. Instead, **comment out** the stale `blueprint_attach` line in `*AI.lean` and write a `TODO:` comment right above it explaining *why* it was detached and *what follow-up is needed* (queued deterministically for [`Resolve`](./resolve.md)).
 - **Added statements**: Leave unattached for a follow-up `Feat` turn (or add brief notes/stepping-stone lemmas in `*AI.lean` if needed).
 - **Renamed or deleted human documents/labels**: Rename or prune obsolete `*AI.lean` references and `blueprint_attach` bindings directly in `*AI.lean` (no edits to `<ProjectName>/` needed; leave a `TODO:` comment in `*AI.lean` if obsolete declarations in `<ProjectName>/` should be cleaned up in [`Resolve`](./resolve.md)).
+- **Resolved errata**: Prune any `# Errata` entry in `*AI.lean` whose underlying error has been fixed upstream (removing the `#doc` block and its `{include}` in `Blueprint.lean` if no other prose remains).
 
 ## Verify and Commit
 

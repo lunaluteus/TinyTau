@@ -66,7 +66,8 @@ end Library
 - **Alignment Preamble (before `#doc`)**: Place `blueprint_attach` bindings, `Sync`/`Bump` `TODO:` leftover comments, and any brief working notes aligning Blueprint anchors with the Lean library **before** `#doc (Manual)`. Rely on project-wide `verso.blueprint.autoDeps` to infer `uses` / `proofUses` from attached Lean declarations; supply explicit `uses := [...]` or `proofUses := [...]` for unformalized nodes or informal dependencies not yet reflected in Lean. A binding-only `*AI.lean` ends here and is only `import`ed (not `{include}`d) in `Blueprint.lean`.
 - **Supplementary Prose (`#doc (Manual)`, optional)**:
   - **Style**: Write `#doc` prose as **pure-math, human-readable exposition**—do not spill Lean or formalization implementation details into the text (keep formalization design notes in `<ProjectName>/` docstrings).
-  - **Content**: Provide formalization-oriented mathematical supplements to the human text: side notes, filled-in proof details or missing informal proofs, missing formalization anchors (e.g. unnumbered examples or claims), and prerequisite or stepping-stone theory needed to bridge to formalization.
+  - **Content**: Supplements may include side notes, proof details, missing informal proofs, anchors for unnumbered examples or claims, and prerequisite or stepping-stone theory.
+  - **`# Errata` (optional)**: Each entry identifies the affected manuscript node or section, describes the error, and gives the corrected mathematics. Do not write errata in code comments.
   - **Title Suffix & Inclusion**: Every `#doc (Manual)` title in a `*AI.lean` module must end with `" (AI)"` (`<Original Document Title> (AI)` for a companion to a human document, or `<Descriptive Title> (AI)` for a standalone note), and the module must be both `import`ed and `{include}`d in `Blueprint.lean`.
 
 ```lean
