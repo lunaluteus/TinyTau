@@ -29,6 +29,10 @@ jobs:
     needs: compare-human
     runs-on: ubuntu-24.04
     steps:
+      - uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
+        with:
+          large-packages: 'false'
+          docker-images: 'false'
       - uses: actions/checkout@v5
       - uses: leanprover/lean-action@v1
         with:
@@ -42,17 +46,21 @@ jobs:
     outputs:
       site-artifact: ${{ steps.site-artifact.outcome }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: leanprover/lean-action@v1
+      - uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
         with:
-          build: 'false'
-          use-github-cache: 'false'
+          large-packages: 'false'
+          docker-images: 'false'
+      - uses: actions/checkout@v5
       - uses: actions/cache@v4
         with:
           path: .lake
           key: blueprint-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}
           restore-keys: |
             blueprint-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+      - uses: leanprover/lean-action@v1
+        with:
+          build: 'false'
+          use-github-cache: 'false'
       - name: Build and verify Blueprint site
         run: |
           lake exe vbp build
