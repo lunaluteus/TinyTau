@@ -1,8 +1,14 @@
+# TinyTau CI — single blocking workflow for pushes to configured branches and PRs.
+#
+# Pipeline design:
+#   compare-human -> build -> pages   (push only, deploys VersoBlueprint site)
+#                         \-> add-tag (push only, non-blocking toolchain tag)
+#
 name: TinyTau CI
 
 on:
   push:
-    branches:
+    branches: # adjust according to your actual TinyTau branch name
       - main
       - master
   pull_request:
@@ -24,24 +30,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 .tinytau/scripts/sync.py check
 
-  lean:
-    name: Lean Build & Axiom Audit
+  build:
+    name: Build Lean & Blueprint
     needs: compare-human
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
-        with:
-          large-packages: 'false'
-          docker-images: 'false'
-      - uses: actions/checkout@v5
-      - uses: leanprover/lean-action@v1
-        with:
-          axiom-audit: "true"
-          axiom-audit-allow: "propext,Classical.choice,Quot.sound,sorryAx"
-
-  blueprint:
-    name: Build VersoBlueprint
-    needs: lean
     runs-on: ubuntu-24.04
     outputs:
       site-artifact: ${{ steps.site-artifact.outcome }}
@@ -51,16 +42,37 @@ jobs:
           large-packages: 'false'
           docker-images: 'false'
       - uses: actions/checkout@v5
+      # Cache local builds + deps without remote caches (Verso, etc.).
+      # - Exclude `mathlib`, `TauCeti` as they have their own remote caches
+      # - recall that GitHub Actions caches are fallback-by-prefix
       - uses: actions/cache@v4
         with:
-          path: .lake
-          key: blueprint-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}
+          path: |
+            .lake/build
+            .lake/config
+            .lake/packages/*
+            !.lake/packages/mathlib
+            !.lake/packages/TauCeti
+          key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ hashFiles('lakefile.toml') }}-${{ github.sha }}
           restore-keys: |
-            blueprint-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
-      - uses: leanprover/lean-action@v1
+            lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ hashFiles('lakefile.toml') }}-
+            lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+      - name: Setup Lean and Mathlib cache
+        uses: leanprover/lean-action@v1
         with:
           build: 'false'
           use-github-cache: 'false'
+      # Try `lake cache get --mappings-only`: cache downloads on demand
+      - name: Fetch TauCeti cache mappings
+        run: |
+          lake cache get --mappings-only --service tauceti --repo TauCetiProject/TauCeti --package TauCeti || \
+            echo "::warning::TauCeti cache mappings unavailable; falling back to local build"
+      - name: Build Library and audit axioms
+        uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: 'false'
+          axiom-audit: "true"
+          axiom-audit-allow: "propext,Classical.choice,Quot.sound,sorryAx"
       - name: Build and verify Blueprint site
         run: |
           lake exe vbp build
@@ -74,8 +86,8 @@ jobs:
 
   pages:
     name: Pages
-    needs: blueprint
-    if: needs.blueprint.outputs.site-artifact == 'success'
+    needs: build
+    if: needs.build.outputs.site-artifact == 'success'
     runs-on: ubuntu-24.04
     permissions:
       pages: write
@@ -93,7 +105,7 @@ jobs:
 
   add-tag:
     name: Add Tag
-    needs: lean
+    needs: build
     if: github.event_name == 'push' && !github.event.created
     runs-on: ubuntu-24.04
     permissions:

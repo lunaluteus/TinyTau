@@ -20,13 +20,7 @@ Each Lean process importing Mathlib (or building VersoBlueprint) can consume sev
 
 ## GitHub Actions CI
 
-[TinyTau CI](/.github/workflows/ci.yml) is the **only blocking CI workflow**. It runs on pushes to the branches configured under `on.push.branches` and on pull requests:
-
-- **`compare-human`** runs `python3 .tinytau/scripts/sync.py check` to verify `Blueprint/` human-generated files against the AST release locked in [`.tinytau/sync.yml`](/.tinytau/sync.yml).
-- **`lean`** (`needs: compare-human`) runs `lean-action` (`lake build` + `axiom-audit`). It completes independently of site generation so code verification reports immediately.
-- **`blueprint`** (`needs: lean`) runs `lake exe vbp build` and `lake exe vbp check`, and uploads `_out/site/html-multi` on pushes.
-- **`pages`** (`needs: blueprint`, push only) deploys the Blueprint site to GitHub Pages.
-- **`add-tag`** (`needs: lean`, push only, non-blocking) tags Lean toolchain updates.
+[TinyTau CI](/.github/workflows/ci.yml) is the **only blocking CI workflow** (runs on pushes to configured branches and pull requests). See inline comments in [`.github/workflows/ci.yml`](/.github/workflows/ci.yml) for the job pipeline and caching design.
 
 ## Checking CI Status
 
