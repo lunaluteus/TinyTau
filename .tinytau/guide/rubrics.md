@@ -45,14 +45,14 @@ Inspect every definition and theorem adversarially for counterexamples, vacuous 
 
 ### Public API & Automation Surface (`api-design`)
 
-- **Definitions & Visibility**: Weigh `def` (abstraction barrier), `abbrev` (transparent alias inheriting instances), and `structure` (named fields and extensionality) based on whether downstream code should see through the definition. Keep general infrastructure `public` in its canonical module and proof-internal helpers `private`, and weigh `@[expose]` carefully (avoid exposing unless consumers must unfold or compute with the definition).
+- **Definitions & Visibility**: Weigh `def` (abstraction barrier), `abbrev` (transparent alias inheriting instances), and `structure` (named fields and extensionality) based on whether downstream code should see through the definition. Write data-valued definitions and instances in term mode rather than using `rw`-like tactics, which produce poor definitional equality. Keep general infrastructure `public` in its canonical module and proof-internal helpers `private`, and weigh `@[expose]` carefully (avoid exposing unless consumers must unfold or compute with the definition).
 - **Typeclasses vs. Structures**: Weigh `class` against explicit `structure` (see [Baanen 2022](https://arxiv.org/abs/2202.01629) and [Mathlib Library Notes](https://leanprover-community.github.io/mathlib4_docs/notes.html)):
   - Use `class` for canonical, synthesizable structure (hierarchies, `Prop`-valued mixins, or `FunLike`/`SetLike`-style interface classes over bundled structures), and explicit `structure` (or non-instance `def`) for bundled objects/morphisms or when multiple non-defeq structures can coexist on the same type.
   - Prefer bundled `extends` inheritance to avoid exponential term-size blowup, except when the superclass has fewer parameters than the subclass (which creates dangerous instances with free metavariables—use an instance parameter or `outParam` instead).
   - Ensure overlapping instances agree definitionally (forgetful inheritance, type tags, `Prop`-valued classes when data is unneeded, and `abbrev`/`@[reducible]` on instance-building helpers), and annotate extra input universes with `@[univ_out_params]`.
   - Keep typeclass search fast and clean: order instance arguments left-to-right so fast-failing constraints come first, lower priority on blanket or slow-failing instances, use implicit `{}` rather than `[]` when an instance is already determined or non-canonical, avoid global `Fact` instances, and do not add proof-only `[Decidable ...]` assumptions to classical statements (use `classical` in proofs instead).
 - **Extensionality**: Avoid unconstrained free data in bundled structures; annotate core structures with `@[ext]` / `@[grind ext]` where appropriate, preferring partially-applied `ext` lemmas (e.g. `f.comp of = g.comp of → f = g`) when chaining extensionality helps.
-- **Automation Annotations (`simp` / `grind`)**: Design lemma sets deliberately for proof automation, respecting the difference between `simp` (normal-form rewriting) and `grind` (congruence closure and case splitting) per the [Lean `grind` annotation guideline](https://lean-lang.org/doc/reference/latest/The--grind--tactic/Annotating-Libraries-for--grind/): annotate clean interface lemmas rather than raw unfoldings that bloat or degrade automation, avoid overlapping redundant annotations, and avoid global `@[simp]` lemmas with weak discrimination-tree keys that trigger failing typeclass searches across unrelated terms (use `scoped simp` or adjusted priority instead).
+- **Automation Annotations (`simp` / `grind`)**: Design lemma sets deliberately for proof automation, respecting the difference between `simp` (normal-form rewriting) and `grind` (congruence closure and case splitting) per the [Lean `grind` annotation guideline](https://lean-lang.org/doc/reference/latest/The--grind--tactic/Annotating-Libraries-for--grind/): annotate clean interface lemmas rather than raw unfoldings that bloat or degrade automation, avoid overlapping redundant annotations, and avoid global `@[simp]` lemmas with weak discrimination-tree keys that trigger failing typeclass searches across unrelated terms (use `scoped simp` or adjusted priority instead). Leave mathematically significant theorems unannotated so proofs cite them explicitly, and do not attach global annotations to Mathlib definitions.
 - **Elaboration-Friendly Statements**: Formulate property/composition lemmas so Lean's left-to-right elaborator infers functions cleanly (e.g. generalize point arguments over an arbitrary domain `X` for dot notation, and provide `comp_of_eq`-style `P g y → P f x → f x = y → P (g ∘ f) x` variants where needed).
 
 ### Generality (`generality`)
@@ -83,7 +83,7 @@ Follow [`schema/docs.md`](/.tinytau/schema/docs.md) for required headers and doc
 
 ### Proof Quality (`proof-quality`)
 
-- **Automation First**: Prefer `grind`, `simp`, `omega`, `ring`, `abel`, `linarith` over brittle chains of named-lemma rewrites.
+- **Automation First**: Prefer `grind`, `simp`, `omega`, `ring`, `abel`, `linarith` over brittle chains of named-lemma rewrites. If a mathematically routine lemma is unexpectedly hard to prove, treat it as a signal to fix the API or automation annotations rather than working around it.
 - **No Undocumented Defeq Hacks**: Avoid `change` / `show` without a comment explaining why; prefer explicit lemmas or `convert`, and avoid unfolding-heavy `simpa`.
 - **Factoring**: Extract substantial or repeated reasoning into helpers; split long proofs (> ~30–50 lines) into preliminary lemmas or add brief structural comments.
 
@@ -92,6 +92,7 @@ Follow [`schema/docs.md`](/.tinytau/schema/docs.md) for required headers and doc
 Follow [Mathlib style guidelines](https://mathlib.org/contribute/style.html):
 
 - **Line Length**: Keep lines within 100 characters.
+- **`lemma` vs. `theorem`**: Reserve `theorem` for results of genuine mathematical significance; use `lemma` for auxiliary results.
 - **Statement Shape**: Put hypotheses left of `:` when immediately introduced (pattern-matching excepted). Prefer separate hypotheses `(hP : P) (hQ : Q)` over `(hPQ : P ∧ Q)`, and separate lemmas over `Q ∧ R` return types (a `private` conjunction helper is fine to avoid duplicating a proof).
 - **Syntax & Layout**: Space after binders; use `fun x ↦ ...` (never `λ`) and `(· + 1)` for simple lambdas; align `calc` relations and use `·` bullets for multi-goal branches.
 - **No Guard Bypasses**: Do not add `set_option maxHeartbeats`, `set_option hygiene false`, or disable linters without a documented, exceptional justification.
