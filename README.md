@@ -8,6 +8,8 @@ Inspired by the [Tau Ceti](https://github.com/TauCetiProject/TauCeti) project, T
 
 - **We allow you to write and update your blueprint progressively.** Write and revise your papers, lecture notes, and research drafts at your own pace in whatever Pandoc-compatible toolchain you prefer (LaTeX, Quarto, Markdown, …). Let your AI agent continuously sync and maintain a **superset** of your work, progressively formalizing your mathematics in Lean 4 as your writings evolve. Human attention is not a bottleneck of the process.
 
+  If you are formalizing a fixed, static paper rather than a living draft, linking Lean declarations directly to PDF regions via tools like [literature-links](https://github.com/mathlib-initiative/literature-links) is simpler. TinyTau's Pandoc AST–to–VersoBlueprint pipeline is specifically designed for manuscripts that keep evolving alongside the formalization—while letting you author in any Pandoc-compatible format (LaTeX, Quarto, Markdown, Typst, …) without tying your writing workflow to Lean or Verso.
+
 - **We choose to be "tiny".** Instead of building heavy orchestration and multi-agent PR review pipelines, we trust your coding agent's ability to autonomously formalize your blueprint. A Sol-level AI agent should be able to handle this task.
 
 ## What we provide
