@@ -38,6 +38,14 @@ jobs:
         with:
           axiom-audit: "true"
           axiom-audit-allow: "propext,Classical.choice,Quot.sound,sorryAx"
+      - name: Save checked Lean modules for the blueprint job
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: |
+            .lake/build/lib/lean
+            .lake/build/ir
+          key: checked-lean-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
 
   blueprint:
     name: Build VersoBlueprint
@@ -57,6 +65,15 @@ jobs:
           key: blueprint-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}
           restore-keys: |
             blueprint-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+      # Overlay the current project after restoring the longer-lived dependency cache.
+      - name: Reuse checked Lean modules from this run
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: |
+            .lake/build/lib/lean
+            .lake/build/ir
+          key: checked-lean-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
       - uses: leanprover/lean-action@v1
         with:
           build: 'false'
