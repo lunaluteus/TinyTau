@@ -105,7 +105,7 @@ Immediate from the definition of parity.
 
 ## Root Blueprint Index
 
-`Blueprint.lean` must `import` all human-generated chapters and `*AI.lean` modules (so every `blueprint_attach` binding is registered in the environment), render `{blueprint_graph}` and `{blueprint_summary}`, and `{include}` the human chapters plus every document-bearing `*AI.lean` module in reading order (do not `{include}` binding-only `*AI.lean` files):
+`Blueprint.lean` must `import` all human-generated and `*AI.lean` modules (so every `blueprint_attach` binding is registered in the environment), render `{blueprint_graph}` and `{blueprint_summary}`, and `{include}` the human-generated modules plus every document-bearing `*AI.lean` module in reading order (do not `{include}` binding-only `*AI.lean` files):
 
 ```lean
 import Verso
@@ -114,7 +114,7 @@ import VersoBlueprint
 import VersoBlueprint.Commands.Graph
 import VersoBlueprint.Commands.Summary
 import Library
-import Blueprint.Arithmetic        -- human-generated chapter
+import Blueprint.Arithmetic        -- human-generated module
 import Blueprint.ArithmeticAI      -- registers `blueprint_attach` bindings
 
 open Verso.Genre Verso.Genre.Manual Informal
