@@ -10,6 +10,7 @@ description: How the supervisor audits worker commits against TinyTau rubrics an
 
 2. **Audit Against [`guide/rubrics.md`](/.tinytau/guide/rubrics.md)**:
    - Evaluate the diffs against every applicable rubric in [`guide/rubrics.md`](/.tinytau/guide/rubrics.md) (correctness, blueprint integrity, reuse, scope, API design, placement, naming, documentation, and proof quality), and verify that any `Sync`/`Bump` `TODO:` leftovers are being cleanly drained.
+   - **Early Statement Review**: When new declarations land with `sorry` proofs (per [`worker/feat.md`](../worker/feat.md)), audit them against the rubrics *before* heavy proof work begins.
 
 3. **Dispatch Concrete Feedback**:
    - If everything is solid, let the worker continue `Feat` uninterrupted.

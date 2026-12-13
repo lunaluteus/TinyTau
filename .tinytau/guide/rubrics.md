@@ -15,6 +15,7 @@ Inspect every definition and theorem adversarially for counterexamples, vacuous 
 - **No Weakened Claims**: Do not over-strengthen hypotheses, smuggle theorems into structure fields, or weaken non-existence to `Nat.card α = 0` (which also holds when `α` is infinite; use `IsEmpty α` or `¬ P`).
 - **No Vacuity, Tautology, or Placeholders**: Avoid trivial statements, definitions defeq to `True` or their own restatement, and unexercised `Prop`-valued definitions/classes lacking a consumer or nontrivial witness.
 - **No Faked Prerequisites**: Formalize missing prerequisites rather than assuming or bundling them; if adding a narrower stepping-stone lemma in `*AI.lean`, leave the main target unattached.
+- **Permitted `sorry` Scope**: `sorry` is allowed *only* on genuinely non-trivial proofs when formalizing statements ahead of their proofs or factoring out explicit sub-lemmas as separate blueprint targets—never on trivial corollaries or left behind on a target whose proof you are completing. Prefer keeping definitions, `Defs.lean`, and `Basic.lean` (core API lemmas and nontrivial sanity witnesses) sorry-free.
 
 ### Blueprint Integrity (`blueprint`)
 
