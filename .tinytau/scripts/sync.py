@@ -135,6 +135,26 @@ def download_release_tarball(repo: str, sha: str, dest: Path) -> str:
     return "sha256:" + hashlib.sha256(raw).hexdigest()
 
 
+def parse_bool(raw: str | None, default: bool, key: str) -> bool:
+    if raw is None:
+        return default
+    low = raw.lower()
+    if low == "true":
+        return True
+    if low == "false":
+        return False
+    raise SyncError(f"invalid boolean value {raw!r} for {key!r} in .tinytau/config.yml: expected true or false")
+
+
+def doc_to_id_prefix(doc_path: str) -> str:
+    p = PurePosixPath(doc_path)
+    segs = [re.sub(r"[^a-z0-9]+", "-", seg.lower()).strip("-") for seg in (*p.parts[:-1], p.stem)]
+    slug = "-".join(s for s in segs if s)
+    if not slug:
+        raise SyncError(f"cannot derive --id-prefix from document path {doc_path!r}")
+    return slug + "-"
+
+
 def is_ai_file(rel: PurePosixPath) -> bool:
     return rel.suffix == ".lean" and rel.stem.endswith("AI")
 
@@ -199,7 +219,7 @@ def resolve_writer(explicit: str | None, work: Path) -> Path:
     return writer
 
 
-def render_tarball(tarball: Path, explicit_writer: str | None, out_dir: Path) -> list[str]:
+def render_tarball(tarball: Path, explicit_writer: str | None, out_dir: Path, id_prefix: bool = True) -> list[str]:
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         writer = resolve_writer(explicit_writer, work)
@@ -216,6 +236,7 @@ def render_tarball(tarball: Path, explicit_writer: str | None, out_dir: Path) ->
 
         doc_set = {PurePosixPath(d) for d in docs}
         seen_mods: dict[PurePosixPath, str] = {}
+        seen_prefixes: dict[str, str] = {}
         modules: list[str] = []
         for doc in docs:
             src = extract_dir / doc
@@ -225,8 +246,16 @@ def render_tarball(tarball: Path, explicit_writer: str | None, out_dir: Path) ->
             if mod_rel in seen_mods:
                 raise SyncError(f"module name collision: {seen_mods[mod_rel]!r} and {doc!r} both map to {mod_rel}")
             seen_mods[mod_rel] = doc
+            cmd = ["pandoc", "--from=json", f"--to={writer}", "--standalone"]
+            if id_prefix:
+                prefix = doc_to_id_prefix(doc)
+                if prefix in seen_prefixes:
+                    raise SyncError(f"id-prefix collision: {seen_prefixes[prefix]!r} and {doc!r} both map to {prefix!r}")
+                seen_prefixes[prefix] = doc
+                cmd.append(f"--id-prefix={prefix}")
+            cmd.append(str(src))
             proc = subprocess.run(
-                ["pandoc", "--from=json", f"--to={writer}", "--standalone", str(src)],
+                cmd,
                 text=True,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -303,7 +332,8 @@ def cmd_check(args: argparse.Namespace) -> None:
 
         expected_dir = tmp_dir / "expected"
         expected_dir.mkdir()
-        render_tarball(tarball, args.writer, expected_dir)
+        id_prefix = parse_bool(cfg.get("id-prefix"), True, "id-prefix")
+        render_tarball(tarball, args.writer, expected_dir, id_prefix=id_prefix)
         expected = collect_human_files(expected_dir)
 
     missing = sorted(set(expected) - set(actual))
@@ -342,7 +372,8 @@ def cmd_sync(args: argparse.Namespace) -> None:
 
         staged = tmp_dir / "staged"
         staged.mkdir()
-        modules = render_tarball(tarball, args.writer, staged)
+        id_prefix = parse_bool(cfg.get("id-prefix"), True, "id-prefix")
+        modules = render_tarball(tarball, args.writer, staged, id_prefix=id_prefix)
 
         # Replace only human-generated files under Blueprint/, preserving *AI.lean
         for old_rel in collect_human_files(BLUEPRINT_DIR):

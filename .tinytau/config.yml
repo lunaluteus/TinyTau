@@ -15,6 +15,12 @@ human-branch: human-blueprint
 # The first Sync has no tracked commit and does not use this gate.
 sync-min-interval: 12
 
+# Whether Sync passes `--id-prefix=<doc-slug>-` to Pandoc for each document,
+# using its lowercase hyphenated path such as `area1-prime-gaps-` for
+# `area1/prime-gaps.json`, to avoid cross-document anchor and Blueprint label
+# collisions. Set to false to keep unprefixed labels.
+id-prefix: true
+
 # Whether the worker checks for and bumps the upstream TauCeti dependency.
 # When true, Bump triggers when TauCeti has a newer compatible Lean release
 # tag (stable `v<major>.<minor>.<patch>` or `-rc<n>`), or when PandocVerso /
