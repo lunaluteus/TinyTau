@@ -20,7 +20,7 @@ name = "PandocVerso"
 git = "https://github.com/sun123zxy/pandoc-verso.git"
 rev = "05329b89b2e003a20d4b6bb8e6c12322fee36047"
 
-[[cache.service]]
+[[cache_service]]
 name = "tauceti"
 kind = "s3"
 artifactEndpoint = "https://cache.taucetiproject.org/artifacts"
