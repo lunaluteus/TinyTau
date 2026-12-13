@@ -73,6 +73,14 @@ jobs:
           use-github-cache: 'false'
           axiom-audit: "true"
           axiom-audit-allow: "propext,Classical.choice,Quot.sound,sorryAx"
+      - name: sorry-free? (non-blocking)
+        continue-on-error: true
+        uses: leanprover/lean-action@v1
+        with:
+          build: 'false'
+          use-github-cache: 'false'
+          axiom-audit: "true"
+          axiom-audit-allow: "propext,Classical.choice,Quot.sound"
       - name: Build and verify Blueprint site
         run: |
           lake exe vbp build
