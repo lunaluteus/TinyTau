@@ -27,3 +27,27 @@ Each path in `manifest.json` maps deterministically to a read-only Lean module u
 ## Sync & Verification
 
 `.tinytau/scripts/sync.py sync` converts each document using the `filters/verso-blueprint.lua` writer locked in `.lake/packages/PandocVerso/` and records `human-commit-sha` and `human-ast-checksum` in [`.tinytau/sync.yml`](/.tinytau/sync.yml). `.tinytau/scripts/sync.py check` verifies byte-for-byte equality of all synced human files under `Blueprint/`.
+
+## Quarto Books
+
+Quarto does not support `--to json` on `type: book` projects. To export a merged book AST with cross-chapter references and citations resolved in one pass, render with `--to docx` and a small Lua filter that dumps the resolved Pandoc JSON AST:
+
+```lua
+-- .github/scripts/dump-ast.lua
+function Pandoc(doc)
+  local out = os.getenv("AST_OUT_FILE")
+  if not out or out == "" then
+    return doc
+  end
+  local f = assert(io.open(out, "w"))
+  f:write(pandoc.write(doc, "json"))
+  f:close()
+  return doc
+end
+```
+
+```sh
+AST_OUT_FILE="$PWD/book.json" quarto render --to docx --lua-filter "$PWD/.github/scripts/dump-ast.lua" --quiet
+```
+
+Package `book.json` with `{"documents":["book.json"]}` in `manifest.json`; `sync.py` maps it to `Blueprint/Book.lean`.
